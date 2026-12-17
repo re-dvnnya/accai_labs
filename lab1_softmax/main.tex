@@ -1,0 +1,887 @@
+% !TeX program = pdflatex
+% UTF-8. Для содержания соберите дважды.
+\documentclass[12pt, a4paper]{report}
+\usepackage[a4paper, mag=1000, left=2.5cm, right=1cm, top=2cm, bottom=2cm, headsep=0.7cm, footskip=1cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[english,russian]{babel}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage{indentfirst}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ompblue}{RGB}{30,94,165}
+\definecolor{simred}{RGB}{188,71,14}
+\definecolor{cudagreen}{RGB}{0,111,78}
+\pgfplotsset{softplot/.style={
+  width=0.98\linewidth,height=6.4cm,
+  grid=major,major grid style={black!14},
+  tick label style={font=\footnotesize},label style={font=\small},
+  legend style={at={(0.5,-0.32)},anchor=north,draw=none,font=\footnotesize,
+  /tikz/every even column/.append style={column sep=7pt}},
+  legend cell align=left,mark size=1.4pt,
+  every axis plot/.append style={line width=0.85pt}
+}}
+\usepackage{booktabs}
+\usepackage{graphicx,amssymb,placeins}
+
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{
+  colorlinks=true,      % ссылки цветным текстом, без рамок
+  linkcolor=black,      % внутренние ссылки (таблица 1, рисунок 2, содержание)
+  urlcolor=blue,        % ссылки на сайты
+  citecolor=black       % ссылки на литературу
+}
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codekw}{RGB}{0,0,180}
+\definecolor{codecom}{RGB}{0,128,0}
+\definecolor{codestr}{RGB}{163,21,21}
+\definecolor{codenum}{RGB}{140,140,140}
+\definecolor{codefun}{RGB}{121,94,38}
+\definecolor{codeconst}{RGB}{175,0,219}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\small,
+  columns=fullflexible, keepspaces=true,
+  extendedchars=true,
+  keywordstyle=\color{codekw}\bfseries,
+  morekeywords={constexpr,auto,nullptr},
+  emph={exp,expf,fmaxf,omp_set_num_threads},
+  emphstyle=\color{codefun},
+  emph={[2]blockIdx,threadIdx,blockDim,BLOCK_SIZE},
+  emphstyle={[2]\color{codeconst}},
+  commentstyle=\color{codecom}\itshape,
+  stringstyle=\color{codestr},
+  numbers=left,
+  numberstyle=\tiny\color{codenum},
+  numbersep=8pt,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true, breakatwhitespace=false, aboveskip=4pt, belowskip=10pt, lineskip=-0.30pt,
+  showstringspaces=false,
+  tabsize=4,
+  literate=
+  {×}{{\ensuremath{\times}}}1 {·}{{\ensuremath{\cdot}}}1 {≈}{{\ensuremath{\approx}}}1 {→}{{\ensuremath{\to}}}1
+  {а}{{\cyra}}1 {б}{{\cyrb}}1 {в}{{\cyrv}}1 {г}{{\cyrg}}1 {д}{{\cyrd}}1 {е}{{\cyre}}1
+  {ё}{{\cyryo}}1 {ж}{{\cyrzh}}1 {з}{{\cyrz}}1 {и}{{\cyri}}1 {й}{{\cyrishrt}}1 {к}{{\cyrk}}1
+  {л}{{\cyrl}}1 {м}{{\cyrm}}1 {н}{{\cyrn}}1 {о}{{\cyro}}1 {п}{{\cyrp}}1 {р}{{\cyrr}}1
+  {с}{{\cyrs}}1 {т}{{\cyrt}}1 {у}{{\cyru}}1 {ф}{{\cyrf}}1 {х}{{\cyrh}}1 {ц}{{\cyrc}}1
+  {ч}{{\cyrch}}1 {ш}{{\cyrsh}}1 {щ}{{\cyrshch}}1 {ъ}{{\cyrhrdsn}}1 {ы}{{\cyrery}}1 {ь}{{\cyrsftsn}}1
+  {э}{{\cyrerev}}1 {ю}{{\cyryu}}1 {я}{{\cyrya}}1
+  {А}{{\CYRA}}1 {Б}{{\CYRB}}1 {В}{{\CYRV}}1 {Г}{{\CYRG}}1 {Д}{{\CYRD}}1 {Е}{{\CYRE}}1
+  {Ё}{{\CYRYO}}1 {Ж}{{\CYRZH}}1 {З}{{\CYRZ}}1 {И}{{\CYRI}}1 {Й}{{\CYRISHRT}}1 {К}{{\CYRK}}1
+  {Л}{{\CYRL}}1 {М}{{\CYRM}}1 {Н}{{\CYRN}}1 {О}{{\CYRO}}1 {П}{{\CYRP}}1 {Р}{{\CYRR}}1
+  {С}{{\CYRS}}1 {Т}{{\CYRT}}1 {У}{{\CYRU}}1 {Ф}{{\CYRF}}1 {Х}{{\CYRH}}1 {Ц}{{\CYRC}}1
+  {Ч}{{\CYRCH}}1 {Ш}{{\CYRSH}}1 {Щ}{{\CYRSHCH}}1 {Ъ}{{\CYRHRDSN}}1 {Ы}{{\CYRERY}}1 {Ь}{{\CYRSFTSN}}1
+  {Э}{{\CYREREV}}1 {Ю}{{\CYRYU}}1 {Я}{{\CYRYA}}1
+  {№}{{\textnumero}}1 {Δ}{{$\Delta$}}1 {ŷ}{{$\hat{y}$}}1 {²}{{$^2$}}1 {—}{{\textemdash}}1 {–}{{\textendash}}1 {≤}{{$\leq$}}1,
+}
+\renewcommand{\lstlistingname}{Листинг}
+
+\usetikzlibrary{positioning, arrows.meta}
+
+% рисунки на отдельной странице ставятся сверху, а не по центру
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
+
+\newcommand{\CPP}{C\nolinebreak\hspace{-.05em}\raisebox{.4ex}{\tiny\bfseries +}\nolinebreak\hspace{-.10em}\raisebox{.4ex}{\tiny\bfseries +}}
+
+
+\setlength{\emergencystretch}{2em}
+\begin{document}
+
+\def\contentsname{Содержание}
+
+% Оформление титульного листа
+\begin{titlepage}
+\begin{center}
+\textsc{Федеральное государственное автономное образовательное учреждение высшего образования
+«Национальный исследовательский Нижегородский государственный университет им. Н. И. Лобачевского»\\[5mm]
+Институт информационных технологий, математики и механики\\[2mm]
+Кафедра МОСТ}
+
+\vfill
+
+\textbf{ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ №1 \\[3mm]
+«Вычисление построчного Softmax на CPU и GPU»}
+
+\vspace{20mm}
+\end{center}
+
+
+\begin{flushright}
+Выполнил:\\
+Студент группы 3826М1сФИкг1\\
+Красавин Данил Павлович\\[5mm]
+
+Проверил:\\
+доцент кафедры ВВиСП, к.т.н.\\
+Горшков Антон Валерьевич
+\end{flushright}%
+\vfill
+\begin{center} 
+ Нижний Новгород \\
+ \the\year
+\end{center}
+\end{titlepage}
+
+% Содержание
+\setcounter{page}{2}
+\tableofcontents
+
+
+\chapter*{Введение}
+\addcontentsline{toc}{chapter}{Введение}
+
+
+Цель работы --- реализовать построчный Softmax на CPU и GPU и выяснить, как длина строки, число строк и количество потоков влияют на время вычислений.
+
+\Needspace{5\baselineskip}
+\subsection*{Постановка задачи}
+
+Пусть X~--- матрица из M строк и N столбцов. Для каждой строки требуется получить набор неотрицательных чисел, сумма которых равна единице. Softmax сохраняет порядок элементов внутри строки. Наибольшему входному значению соответствует наибольшая доля.
+
+\[
+  y_{ij}=\frac{\exp(x_{ij})}{\sum_{k=1}^{N}\exp(x_{ik})}.
+\]
+
+В прямой формуле экспонента может выйти за пределы диапазона float32. Например, для строки (1001, 1002, 1003) переполнятся все три экспоненты. Чтобы избежать этого, из каждого элемента вычтем максимум строки.
+
+\[
+  m_i=\max_{1\le j\le N}x_{ij},\qquad y_{ij}=\frac{\exp(x_{ij}-m_i)}{\sum_{k=1}^{N}\exp(x_{ik}-m_i)}.
+\]
+
+В числителе и знаменателе появился общий множитель $\exp(-m_i)$. После сокращения получаем исходную формулу. Теперь все аргументы экспоненты неположительны, а для наибольшего элемента экспонента равна единице. Поэтому знаменатель лежит в пределах от 1 до N.
+
+После вычитания 1003 получим ($-2$, $-1$, 0). Сумма экспонент равна приблизительно 1,503215. Разделим каждое значение на эту сумму.
+
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrr}\toprule
+Элемент & После сдвига & Экспонента & Softmax \\
+\midrule
+1001 & $-2$ & 0,135335 & 0,090031 \\
+1002 & $-1$ & 0,367879 & 0,244728 \\
+1003 & 0 & 1,000000 & 0,665241 \\
+\bottomrule\end{tabular}
+\end{table}
+
+Если прибавить одно и то же число ко всем элементам, результат сохранится. Например, строка (1, 2, 3) даст те же три значения.
+
+Для вычисления одной строки достаточно знать её максимум и сумму экспонент. Между строками зависимостей нет. На CPU это позволяет распределить строки между потоками OpenMP, а на GPU~--- назначить каждой строке отдельный блок потоков.
+
+\chapter*{Реализация на CPU}
+\addcontentsline{toc}{chapter}{Реализация на CPU}
+
+
+Входная и выходная матрицы хранятся в одномерных массивах float в порядке row-major. Строка i начинается со смещения $i\cdot N$. Два указателя на начало строки позволяют обращаться к столбцу по индексу j.
+
+\Needspace{5\baselineskip}
+\subsection*{Последовательный вариант}
+\begin{lstlisting}[style=cpp]
+const float* in_row = input.data() + i * n;
+float* out_row = output.data() + i * n;
+
+float max_value = in_row[0];
+for (int j = 1; j < n; j++)
+    if (in_row[j] > max_value) max_value = in_row[j];
+
+for (int j = 0; j < n; j++)
+    out_row[j] = std::exp(in_row[j] - max_value);
+
+float sum = 0.0f;
+for (int j = 0; j < n; j++) sum += out_row[j];
+for (int j = 0; j < n; j++) out_row[j] /= sum;
+\end{lstlisting}
+
+В первом проходе находим максимум, во втором записываем экспоненты в выходную строку. Затем суммируем их и делим каждый элемент на сумму. Так для одного элемента достаточно одного вызова std::exp.
+
+\Needspace{5\baselineskip}
+\subsection*{Распараллеливание по строкам}
+\begin{lstlisting}[style=cpp]
+omp_set_num_threads(num_threads);
+// В функции softmax_cpu
+#pragma omp parallel for
+for (int i = 0; i < M; i++) {
+    // Обработка строки i
+}
+\end{lstlisting}
+
+Каждый поток записывает результат в свою часть выходного массива. Сумма и максимум объявлены внутри цикла по строкам, поэтому потоки не изменяют общую переменную. В основной серии использованы 1, 2 и 4 потока.
+
+\Needspace{5\baselineskip}
+\subsection*{Векторизация внутри строки}
+\begin{lstlisting}[style=cpp]
+const int n = N;
+const float* in_row = input.data() + i * n;
+float* out_row = output.data() + i * n;
+
+// Вычисляем экспоненты с использованием SIMD
+#pragma omp simd
+for (int j = 0; j < n; j++) {
+    out_row[j] = std::exp(in_row[j] - max_value);
+}
+\end{lstlisting}
+
+В main\_openmp\_simd.cpp директива \texttt{\#pragma omp simd} стоит перед каждым из четырёх внутренних циклов: поиска максимума, вычисления экспонент, суммирования и нормализации. Локальная копия \texttt{const int n = N} и указатели на начало строки \texttt{in\_row}/\texttt{out\_row} необходимы для того, чтобы оптимизатор MSVC внутри параллельной области OpenMP мог доказать неизменность границы цикла и непрерывность доступа к памяти. При сборке с флагами \texttt{/openmp:experimental /arch:AVX2 /fp:fast} по отчёту \texttt{/Qvec-report:2} компилятор успешно векторизует все четыре внутренних цикла (\texttt{info C5001}), используя 256-битные регистры AVX2 (8 значений \texttt{float} за инструкцию) и векторную библиотечную экспоненту SVML \texttt{\_\_vdecl\_expf8}. Без \texttt{/fp:fast} и \texttt{/arch:AVX2} цикл со \texttt{std::exp} оставался бы скалярным, а остальные циклы ограничивались бы 128-битными регистрами SSE2.
+
+\chapter*{Реализация на GPU}
+\addcontentsline{toc}{chapter}{Реализация на GPU}
+
+
+В CUDA каждому блоку соответствует одна строка. При запуске сетки из M блоков по 256 потоков номер блока задаёт строку, а номер потока~--- первый столбец. На следующем шаге поток переходит на 256 позиций вправо.
+
+\begin{lstlisting}[style=cpp]
+softmax_kernel<<<M, BLOCK_SIZE>>>(d_input, d_output, M, N);
+
+// Внутри ядра
+int row = blockIdx.x;
+int tid = threadIdx.x;
+int row_offset = row * N;
+__shared__ float shared[BLOCK_SIZE];
+
+float local_max = -FLT_MAX;
+for (int j = tid; j < N; j += blockDim.x)
+    local_max = fmaxf(local_max, input[row_offset + j]);
+\end{lstlisting}
+
+При N = 1024 поток с номером 7 читает столбцы 7, 263, 519 и 775. Соседние потоки на каждом шаге обращаются к соседним элементам. При N = 128 только половина блока читает входные данные, но в синхронизации участвует весь блок.
+
+\Needspace{5\baselineskip}
+\subsection*{Поиск максимума и суммы}
+\begin{lstlisting}[style=cpp]
+shared[tid] = local_max;
+__syncthreads();
+for (int stride = blockDim.x / 2; stride > 0; stride >>= 1) {
+    if (tid < stride)
+        shared[tid] = fmaxf(shared[tid], shared[tid + stride]);
+    __syncthreads();
+}
+float max_value = shared[0];
+__syncthreads();
+\end{lstlisting}
+
+Потоки попарно сравнивают локальные максимумы в общей памяти блока. На первом шаге остаётся 128 результатов, на втором~--- 64. Через восемь шагов максимум всей строки находится в shared[0]. Последний барьер даёт всем потокам прочитать его до повторного использования массива.
+
+
+Далее каждый поток сохраняет экспоненты в выходной массив и одновременно накапливает свою сумму. Второе дерево редукции складывает частичные суммы. Для нормализации каждый поток умножает свои элементы на обратную величину общей суммы.
+
+\begin{lstlisting}[style=cpp]
+float inv_sum = 1.0f / shared[0];
+for (int j = tid; j < N; j += blockDim.x)
+    output[row_offset + j] *= inv_sum;
+\end{lstlisting}
+\chapter*{Методика измерений}
+\addcontentsline{toc}{chapter}{Методика измерений}
+
+Измерения выполнены в Windows 11 на процессоре Intel Core i7-12700H (14 физических ядер: 6 производительных P-ядер и 8 энергоэффективных E-ядер, 20 логических потоков, 24 МиБ кэша L3) и видеокарте NVIDIA GeForce RTX 3060 Laptop GPU (архитектура Ampere \texttt{sm\_86}, 6 Гбайт GDDR6, драйвер 621.47). Использованы компилятор MSVC 19.52.37029 (x64), среда OpenMP \texttt{vcomp140.dll} 14.52.37029.0, NVCC 13.5.79 и CUDA Runtime 13.5.
+
+\begin{lstlisting}[style=cpp,numbers=none,basicstyle=\ttfamily\footnotesize]
+cl /utf-8 /EHsc /O2 main.cpp
+cl /utf-8 /EHsc /O2 /openmp main_openmp.cpp
+cl /utf-8 /EHsc /O2 /openmp:experimental /arch:AVX2 /fp:fast /Qvec-report:2 main_openmp_simd.cpp
+nvcc -O3 -arch=sm_86 main_cuda.cu -o main_cuda.exe
+\end{lstlisting}
+
+Для всех CPU-версий использовался один базовый уровень оптимизации \texttt{/O2}. Флаги \texttt{/arch:AVX2 /fp:fast} применялись только для SIMD-версии, поскольку при их добавлении к базовым файлам MSVC автоматически векторизует циклы даже без \texttt{\#pragma omp simd}. Команды приведены для исходных файлов; для перебора размеров $M$ и $N$ использовался единый тестовый стенд с теми же функциями и генератором \texttt{std::mt19937} с начальным значением 42. Входные числа равномерно распределены на отрезке $[-5, 5]$.
+
+Для каждой конфигурации выполнялись пять прогревочных запусков и 21 запуск с измерением времени. После сортировки результатов брали одиннадцатое значение. Прогрев, генерация данных и проверка результата в замер не входят.
+
+
+На CPU время вызова функции измерялось через std::chrono::steady\_clock. На GPU события cudaEventRecord ставились до и после ядра. После cudaEventSynchronize время между событиями определялось через cudaEventElapsedTime. Передача данных между CPU и GPU выполнялась за пределами этого интервала.
+
+\Needspace{5\baselineskip}
+\subsection*{Расчёт метрик}
+
+Время t в миллисекундах показывает, сколько занимает обработка всей матрицы. В формулах ниже $\tau=t/1000$~--- то же время в секундах.
+
+На элемент условно приходится четыре операции~--- вычитание, экспонента, сложение и нормализация. Сравнения при поиске максимума исключены. Экспонента считается за одну операцию, хотя её вычисление требует нескольких инструкций.
+
+\[
+  P=\frac{4MN}{\tau\cdot 10^9}\quad\text{GFLOPS}.
+\]
+
+На элемент приходится 4 байта входа и 4 байта выхода. Повторные обращения и работу кэша эта оценка не учитывает.
+
+\[
+  B=\frac{8MN}{\tau\cdot 10^9}\quad\text{Гбайт/с}.
+\]
+
+Ускорение S равно отношению времени последовательной версии к времени исследуемой версии на той же матрице, $S=t_{\mathrm{CPU}}/t$. При S $>$ 1 вычисление ускорилось.
+
+\chapter*{Проверка корректности}
+\addcontentsline{toc}{chapter}{Проверка корректности}
+
+
+Эталоном служит последовательная реализация на CPU. Для каждого элемента сравним результат y с эталонным значением r. Дополнительно проверим сумму каждой строки. Все три максимума вычислены по всей матрице.
+
+\[
+  \Delta=\max_{i,j}|y_{ij}-r_{ij}|,\quad \delta=\max_{i,j}\frac{|y_{ij}-r_{ij}|}{\max(|r_{ij}|,10^{-12})},
+\]
+\[
+  \varepsilon=\max_i\left|\sum_{j=1}^N y_{ij}-1\right|.
+\]
+
+Величина $\delta$ учитывает масштаб эталонного значения. Ограничение знаменателя защищает от деления на ноль. Проверка суммы не выявит перестановку двух столбцов.
+
+\Needspace{5\baselineskip}
+\subsection*{Сравнение реализаций на матрице $1024\times1024$}
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrr}\toprule
+Версия & $\Delta$ & $\delta$ & $\varepsilon$ \\
+\midrule
+OpenMP & 0 & 0 & $1{,}463\cdot 10^{-6}$ \\
+OpenMP + SIMD & $1{,}490\cdot 10^{-8}$ & $1{,}715\cdot 10^{-6}$ & $2{,}202\cdot 10^{-7}$ \\
+CUDA & $1{,}490\cdot 10^{-8}$ & $1{,}665\cdot 10^{-6}$ & $1{,}471\cdot 10^{-7}$ \\
+\bottomrule\end{tabular}
+\end{table}
+
+В отдельной проверке CPU при 1, 2 и 4 потоках максимальные ошибки каждой версии совпали. Обычный OpenMP сохраняет порядок сложения внутри строки, поэтому даёт нулевое расхождение с последовательным эталоном. Векторизация AVX2 с \texttt{/fp:fast} (использование SVML \texttt{\_\_vdecl\_expf8} и векторного суммирования) и древовидная редукция в CUDA меняют порядок операций, но расхождения остаются на уровне последних разрядов мантиссы \texttt{float32} ($\Delta \approx 1{,}5\cdot 10^{-8}$, $\delta \le 1{,}7\cdot 10^{-6}$).
+
+\Needspace{5\baselineskip}
+\subsection*{Погрешности CUDA на всех размерах}
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrr}\toprule
+M $\times$ N & $\Delta$ & $\delta$ & $\varepsilon$ \\
+\midrule
+$1024\times128$ & $4{,}470\cdot 10^{-8}$ & $6{,}654\cdot 10^{-7}$ & $1{,}433\cdot 10^{-7}$ \\
+$1024\times256$ & $3{,}725\cdot 10^{-8}$ & $1{,}039\cdot 10^{-6}$ & $1{,}623\cdot 10^{-7}$ \\
+$1024\times512$ & $2{,}235\cdot 10^{-8}$ & $1{,}300\cdot 10^{-6}$ & $1{,}152\cdot 10^{-7}$ \\
+$1024\times1024$ & $1{,}490\cdot 10^{-8}$ & $1{,}665\cdot 10^{-6}$ & $1{,}471\cdot 10^{-7}$ \\
+$1024\times2048$ & $1{,}118\cdot 10^{-8}$ & $2{,}418\cdot 10^{-6}$ & $1{,}191\cdot 10^{-7}$ \\
+$1024\times4096$ & $8{,}615\cdot 10^{-9}$ & $3{,}537\cdot 10^{-6}$ & $1{,}427\cdot 10^{-7}$ \\
+$1024\times8192$ & $6{,}170\cdot 10^{-9}$ & $5{,}281\cdot 10^{-6}$ & $1{,}199\cdot 10^{-7}$ \\
+\midrule
+$128\times1024$ & $1{,}118\cdot 10^{-8}$ & $1{,}300\cdot 10^{-6}$ & $1{,}100\cdot 10^{-7}$ \\
+$256\times1024$ & $1{,}490\cdot 10^{-8}$ & $1{,}592\cdot 10^{-6}$ & $1{,}122\cdot 10^{-7}$ \\
+$512\times1024$ & $1{,}490\cdot 10^{-8}$ & $1{,}592\cdot 10^{-6}$ & $1{,}471\cdot 10^{-7}$ \\
+$2048\times1024$ & $1{,}863\cdot 10^{-8}$ & $1{,}972\cdot 10^{-6}$ & $1{,}818\cdot 10^{-7}$ \\
+$4096\times1024$ & $1{,}863\cdot 10^{-8}$ & $1{,}972\cdot 10^{-6}$ & $1{,}818\cdot 10^{-7}$ \\
+$8192\times1024$ & $2{,}142\cdot 10^{-8}$ & $2{,}099\cdot 10^{-6}$ & $1{,}818\cdot 10^{-7}$ \\
+\bottomrule\end{tabular}
+\end{table}
+
+Наибольшая абсолютная ошибка получена при N = 128, относительная~--- при N = 8192. Для длинных строк доли отдельных элементов обычно меньше, поэтому малое абсолютное расхождение может дать большую относительную ошибку.
+
+\chapter*{Время и производительность}
+\addcontentsline{toc}{chapter}{Время и производительность}
+
+
+CPU обозначает последовательный вариант, OMP~--- OpenMP, SIMD~--- OpenMP с векторизацией. Цифра указывает число потоков. Общая для двух серий матрица $1024\times1024$ приведена один раз.
+
+\begin{table}[H]
+\centering
+\caption{Медиана времени выполнения, мс}\smallskip
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}\toprule
+M $\times$ N & CPU & OMP 1 & OMP 2 & OMP 4 & SIMD 1 & SIMD 2 & SIMD 4 & CUDA \\
+\midrule
+$1024\times128$ & 0,4117 & 0,4137 & 0,2175 & 0,1150 & 0,0819 & 0,0422 & 0,0339 & 0,037888 \\
+$1024\times256$ & 0,9325 & 0,8887 & 0,4445 & 0,2553 & 0,1401 & 0,0849 & 0,0712 & 0,038912 \\
+$1024\times512$ & 1,8359 & 1,9596 & 0,9663 & 0,5196 & 0,3167 & 0,1269 & 0,0694 & 0,044032 \\
+$1024\times1024$ & 4,5009 & 3,7964 & 1,9869 & 1,1911 & 0,4846 & 0,2633 & 0,1461 & 0,054272 \\
+$1024\times2048$ & 7,8399 & 7,8171 & 3,9019 & 2,5243 & 1,0371 & 0,5636 & 0,2958 & 0,085920 \\
+$1024\times4096$ & 16,1999 & 15,2501 & 8,2692 & 5,4007 & 2,3129 & 1,5818 & 0,8313 & 0,280480 \\
+$1024\times8192$ & 33,4154 & 31,4250 & 16,9038 & 11,0808 & 5,9886 & 3,3099 & 2,5556 & 0,713728 \\
+\midrule
+$128\times1024$ & 0,8885 & 0,6642 & 0,3141 & 0,1575 & 0,1135 & 0,0420 & 0,0270 & 0,030720 \\
+$256\times1024$ & 1,1470 & 1,1896 & 0,5471 & 0,2739 & 0,1596 & 0,0844 & 0,0526 & 0,044832 \\
+$512\times1024$ & 2,5432 & 2,0001 & 0,9876 & 0,5258 & 0,3202 & 0,1904 & 0,0904 & 0,031744 \\
+$2048\times1024$ & 8,2692 & 9,1764 & 3,8805 & 2,4510 & 1,4247 & 0,6384 & 0,3906 & 0,088064 \\
+$4096\times1024$ & 16,4145 & 15,5614 & 8,5014 & 5,3681 & 2,6245 & 1,6319 & 1,1401 & 0,162816 \\
+$8192\times1024$ & 33,6864 & 29,7287 & 16,8643 & 11,0795 & 7,2206 & 4,0225 & 2,8609 & 0,328704 \\
+\bottomrule\end{tabular}}
+\end{table}
+\begin{table}[H]
+\centering
+\caption{Производительность, GFLOPS}\smallskip
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}\toprule
+M $\times$ N & CPU & OMP 1 & OMP 2 & OMP 4 & SIMD 1 & SIMD 2 & SIMD 4 & CUDA \\
+\midrule
+$1024\times128$ & 1,27 & 1,27 & 2,41 & 4,56 & 6,40 & 12,42 & 15,47 & 13,84 \\
+$1024\times256$ & 1,12 & 1,18 & 2,36 & 4,11 & 7,48 & 12,35 & 14,73 & 26,95 \\
+$1024\times512$ & 1,14 & 1,07 & 2,17 & 4,04 & 6,62 & 16,53 & 30,22 & 47,63 \\
+$1024\times1024$ & 0,93 & 1,10 & 2,11 & 3,52 & 8,66 & 15,93 & 28,71 & 77,28 \\
+$1024\times2048$ & 1,07 & 1,07 & 2,15 & 3,32 & 8,09 & 14,88 & 28,36 & 97,63 \\
+$1024\times4096$ & 1,04 & 1,10 & 2,03 & 3,11 & 7,25 & 10,61 & 20,18 & 59,82 \\
+$1024\times8192$ & 1,00 & 1,07 & 1,99 & 3,03 & 5,60 & 10,14 & 13,13 & 47,01 \\
+\midrule
+$128\times1024$ & 0,59 & 0,79 & 1,67 & 3,33 & 4,62 & 12,48 & 19,42 & 17,07 \\
+$256\times1024$ & 0,91 & 0,88 & 1,92 & 3,83 & 6,57 & 12,42 & 19,93 & 23,39 \\
+$512\times1024$ & 0,82 & 1,05 & 2,12 & 3,99 & 6,55 & 11,01 & 23,20 & 66,06 \\
+$2048\times1024$ & 1,01 & 0,91 & 2,16 & 3,42 & 5,89 & 13,14 & 21,48 & 95,26 \\
+$4096\times1024$ & 1,02 & 1,08 & 1,97 & 3,13 & 6,39 & 10,28 & 14,72 & 103,04 \\
+$8192\times1024$ & 1,00 & 1,13 & 1,99 & 3,03 & 4,65 & 8,34 & 11,73 & 102,08 \\
+\bottomrule\end{tabular}}
+\end{table}
+
+На матрице $1024\times1024$ последовательная версия обрабатывает 1\,048\,576 элементов за 4,5009 мс, что даёт $4\,194\,304 / 0{,}0045009 \approx 0{,}93\cdot 10^{9}$ операций в секунду (0,93 GFLOPS). Версия OpenMP + SIMD (AVX2) на 4 потоках обрабатывает ту же матрицу за 0,1461 мс (28,71 GFLOPS), а ядро CUDA~--- за 0,054272 мс (77,28 GFLOPS).
+
+\chapter*{Пропускная способность и ускорение}
+\addcontentsline{toc}{chapter}{Пропускная способность и ускорение}
+
+
+Для всех версий объём полезных данных одинаков. На матрице $1024\times1024$ вход и выход вместе занимают 8 МиБ ($8{,}39\cdot 10^{6}$ байт). При времени ядра 0,054272 мс эффективная пропускная способность CUDA составляет 154,57 Гбайт/с, а у SIMD 4~--- 57,42 Гбайт/с (за счёт попадания данных в 24 МиБ кэша L3 процессора).
+
+\begin{table}[H]
+\centering
+\caption{Эффективная пропускная способность, Гбайт/с}\smallskip
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}\toprule
+M $\times$ N & CPU & OMP 1 & OMP 2 & OMP 4 & SIMD 1 & SIMD 2 & SIMD 4 & CUDA \\
+\midrule
+$1024\times128$ & 2,55 & 2,53 & 4,82 & 9,12 & 12,80 & 24,85 & 30,93 & 27,68 \\
+$1024\times256$ & 2,25 & 2,36 & 4,72 & 8,21 & 14,97 & 24,70 & 29,45 & 53,89 \\
+$1024\times512$ & 2,28 & 2,14 & 4,34 & 8,07 & 13,24 & 33,05 & 60,44 & 95,26 \\
+$1024\times1024$ & 1,86 & 2,21 & 4,22 & 7,04 & 17,31 & 31,86 & 57,42 & 154,57 \\
+$1024\times2048$ & 2,14 & 2,15 & 4,30 & 6,65 & 16,18 & 29,77 & 56,72 & 195,27 \\
+$1024\times4096$ & 2,07 & 2,20 & 4,06 & 6,21 & 14,51 & 21,21 & 40,36 & 119,63 \\
+$1024\times8192$ & 2,01 & 2,14 & 3,97 & 6,06 & 11,21 & 20,28 & 26,26 & 94,03 \\
+\midrule
+$128\times1024$ & 1,18 & 1,58 & 3,34 & 6,66 & 9,24 & 24,97 & 38,84 & 34,13 \\
+$256\times1024$ & 1,83 & 1,76 & 3,83 & 7,66 & 13,14 & 24,85 & 39,87 & 46,78 \\
+$512\times1024$ & 1,65 & 2,10 & 4,25 & 7,98 & 13,10 & 22,03 & 46,40 & 132,13 \\
+$2048\times1024$ & 2,03 & 1,83 & 4,32 & 6,85 & 11,78 & 26,28 & 42,95 & 190,51 \\
+$4096\times1024$ & 2,04 & 2,16 & 3,95 & 6,25 & 12,79 & 20,56 & 29,43 & 206,09 \\
+$8192\times1024$ & 1,99 & 2,26 & 3,98 & 6,06 & 9,29 & 16,68 & 23,46 & 204,16 \\
+\bottomrule\end{tabular}}
+\end{table}
+\begin{table}[H]
+\centering
+\caption{Ускорение относительно последовательной версии, раз}\smallskip
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}\toprule
+M $\times$ N & CPU & OMP 1 & OMP 2 & OMP 4 & SIMD 1 & SIMD 2 & SIMD 4 & CUDA \\
+\midrule
+$1024\times128$ & 1,00 & 1,00 & 1,89 & 3,58 & 5,03 & 9,76 & 12,14 & 10,87 \\
+$1024\times256$ & 1,00 & 1,05 & 2,10 & 3,65 & 6,66 & 10,98 & 13,10 & 23,96 \\
+$1024\times512$ & 1,00 & 0,94 & 1,90 & 3,53 & 5,80 & 14,47 & 26,45 & 41,69 \\
+$1024\times1024$ & 1,00 & 1,19 & 2,27 & 3,78 & 9,29 & 17,09 & 30,81 & 82,93 \\
+$1024\times2048$ & 1,00 & 1,00 & 2,01 & 3,11 & 7,56 & 13,91 & 26,50 & 91,25 \\
+$1024\times4096$ & 1,00 & 1,06 & 1,96 & 3,00 & 7,00 & 10,24 & 19,49 & 57,76 \\
+$1024\times8192$ & 1,00 & 1,06 & 1,98 & 3,02 & 5,58 & 10,10 & 13,08 & 46,82 \\
+\midrule
+$128\times1024$ & 1,00 & 1,34 & 2,83 & 5,64 & 7,83 & 21,15 & 32,91 & 28,92 \\
+$256\times1024$ & 1,00 & 0,96 & 2,10 & 4,19 & 7,19 & 13,59 & 21,81 & 25,58 \\
+$512\times1024$ & 1,00 & 1,27 & 2,58 & 4,84 & 7,94 & 13,36 & 28,13 & 80,12 \\
+$2048\times1024$ & 1,00 & 0,90 & 2,13 & 3,37 & 5,80 & 12,95 & 21,17 & 93,90 \\
+$4096\times1024$ & 1,00 & 1,05 & 1,93 & 3,06 & 6,25 & 10,06 & 14,40 & 100,82 \\
+$8192\times1024$ & 1,00 & 1,13 & 2,00 & 3,04 & 4,67 & 8,37 & 11,77 & 102,48 \\
+\bottomrule\end{tabular}}
+\end{table}
+
+Для одного потока OpenMP ускорение колеблется около $S \approx 1{,}0$ (от 0,90 до 1,34 из-за естественных колебаний турбо-частоты мобильного процессора между сериями). Добавление AVX2-векторизации ускоряет однопоточную версию в 4,7--9,3 раза на всех размерах, а на четырёх потоках SIMD даёт до $30{,}8\times$--$32{,}9\times$ относительно последовательной реализации. На самых малых матрицах ($1024\times128$ и $128\times1024$, объёмом 1 МиБ) SIMD на 4 потоках даже немного опережает CUDA (0,0339 против 0,0379 мс и 0,0270 против 0,0307 мс), поскольку все данные помещаются в кэше CPU, а на GPU заметны фиксированные накладные расходы запуска ядра и недозагрузка блоков.
+
+\chapter*{Производительность при изменении размера матрицы}
+\addcontentsline{toc}{chapter}{Производительность при изменении размера матрицы}
+
+
+Ось ординат имеет логарифмическую шкалу, чтобы различались все восемь кривых. По горизонтали каждый шаг соответствует удвоению размера.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[softplot,
+  xlabel={Длина строки $N$},ylabel={GFLOPS},
+  xmode=log,log basis x=2,ymode=log,log basis y=10,legend columns=4,
+  xtick={128,256,512,1024,2048,4096,8192},xticklabels={128,256,512,1024,2048,4096,8192},
+  enlarge x limits=0.02,enlarge y limits=0.07,/pgfplots/log ticks with fixed point]
+\addplot[black,mark=diamond*] coordinates {
+  (128,1.273471) (256,1.124478) (512,1.142302) (1024,0.9318812) (2048,1.069989) (4096,1.035637) (8192,1.004161)
+};
+\addlegendentry{CPU}
+\addplot[ompblue,mark=*] coordinates {
+  (128,1.267314) (256,1.179899) (512,1.070194) (1024,1.104811) (2048,1.07311) (4096,1.100138) (8192,1.067762)
+};
+\addlegendentry{OMP 1}
+\addplot[ompblue,dashed,mark=square*] coordinates {
+  (128,2.41052) (256,2.359001) (512,2.170291) (1024,2.110979) (2048,2.149878) (4096,2.02888) (8192,1.985023)
+};
+\addlegendentry{OMP 2}
+\addplot[ompblue,densely dotted,mark=triangle*] coordinates {
+  (128,4.559026) (256,4.107231) (512,4.036089) (1024,3.52137) (2048,3.323142) (4096,3.106489) (8192,3.02816)
+};
+\addlegendentry{OMP 4}
+\addplot[simred,mark=*] coordinates {
+  (128,6.401563) (256,7.484483) (512,6.621888) (1024,8.655188) (2048,8.088524) (4096,7.253758) (8192,5.603051)
+};
+\addlegendentry{SIMD 1}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (128,12.42389) (256,12.35072) (512,16.52602) (1024,15.92975) (2048,14.88397) (4096,10.60641) (8192,10.1376)
+};
+\addlegendentry{SIMD 2}
+\addplot[simred,densely dotted,mark=triangle*] coordinates {
+  (128,15.46572) (256,14.72719) (512,30.21833) (1024,28.70845) (2048,28.35905) (4096,20.1819) (8192,13.12977)
+};
+\addlegendentry{SIMD 4}
+\addplot[cudagreen,mark=star] coordinates {
+  (128,13.83784) (256,26.94737) (512,47.62791) (1024,77.28302) (2048,97.63277) (4096,59.81609) (8192,47.01291)
+};
+\addlegendentry{CUDA}
+\end{axis}
+\end{tikzpicture}
+\caption{Длина строки N при M = 1024 (GFLOPS)}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[softplot,
+  xlabel={Число строк $M$},ylabel={GFLOPS},
+  xmode=log,log basis x=2,ymode=log,log basis y=10,legend columns=4,
+  xtick={128,256,512,1024,2048,4096,8192},xticklabels={128,256,512,1024,2048,4096,8192},
+  enlarge x limits=0.02,enlarge y limits=0.07,/pgfplots/log ticks with fixed point]
+\addplot[black,mark=diamond*] coordinates {
+  (128,0.5900822) (256,0.9141901) (512,0.8246115) (1024,0.9318812) (2048,1.01444) (4096,1.022097) (8192,0.9960825)
+};
+\addlegendentry{CPU}
+\addplot[ompblue,mark=*] coordinates {
+  (128,0.7893526) (256,0.8814526) (512,1.048524) (1024,1.104811) (2048,0.9141502) (4096,1.07813) (8192,1.128688)
+};
+\addlegendentry{OMP 1}
+\addplot[ompblue,dashed,mark=square*] coordinates {
+  (128,1.669175) (256,1.916608) (512,2.123483) (1024,2.110979) (2048,2.161734) (4096,1.973465) (8192,1.989672)
+};
+\addlegendentry{OMP 2}
+\addplot[ompblue,densely dotted,mark=triangle*] coordinates {
+  (128,3.328813) (256,3.828317) (512,3.988498) (1024,3.52137) (2048,3.422525) (4096,3.125355) (8192,3.028515)
+};
+\addlegendentry{OMP 4}
+\addplot[simred,mark=*] coordinates {
+  (128,4.619278) (256,6.570025) (512,6.549507) (1024,8.655188) (2048,5.887982) (4096,6.392538) (8192,4.647042)
+};
+\addlegendentry{SIMD 1}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (128,12.48305) (256,12.42389) (512,11.01445) (1024,15.92975) (2048,13.14005) (4096,10.28079) (8192,8.341686)
+};
+\addlegendentry{SIMD 2}
+\addplot[simred,densely dotted,mark=triangle*] coordinates {
+  (128,19.41807) (256,19.9349) (512,23.19858) (1024,28.70845) (2048,21.47621) (4096,14.71557) (8192,11.72863)
+};
+\addlegendentry{SIMD 4}
+\addplot[cudagreen,mark=star] coordinates {
+  (128,17.06667) (256,23.38901) (512,66.06452) (1024,77.28302) (2048,95.25581) (4096,103.044) (8192,102.081)
+};
+\addlegendentry{CUDA}
+\end{axis}
+\end{tikzpicture}
+\caption{Число строк M при N = 1024 (GFLOPS)}
+\end{figure}
+
+При $N = 1024$ рост числа строк $M$ со 128 до 4096--8192 увеличил производительность CUDA с 17,07 до 102--103 GFLOPS благодаря полному насыщению мультипроцессоров GPU независимыми блоками. У SIMD 4 пик производительности (28,7--30,2 GFLOPS) приходится на матрицы объёмом 4--16 МиБ ($1024\times512$, $1024\times1024$, $1024\times2048$), которые целиком помещаются в кэш L3 (24 МиБ), а при выходе за пределы L3 (32--64 МиБ) производительность снижается до 11,7--13,1 GFLOPS из-за упора в пропускную способность ОЗУ.
+
+\chapter*{Эффективная пропускная способность}
+\addcontentsline{toc}{chapter}{Эффективная пропускная способность}
+
+
+Здесь учитываются один вход и один выход. При таком подсчёте на четыре условные операции приходится восемь байт, поэтому численные значения вдвое больше соответствующих значений GFLOPS. Шкала по вертикали логарифмическая.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[softplot,
+  xlabel={Длина строки $N$},ylabel={Гбайт/с},
+  xmode=log,log basis x=2,ymode=log,log basis y=10,legend columns=4,
+  xtick={128,256,512,1024,2048,4096,8192},xticklabels={128,256,512,1024,2048,4096,8192},
+  enlarge x limits=0.02,enlarge y limits=0.07,/pgfplots/log ticks with fixed point]
+\addplot[black,mark=diamond*] coordinates {
+  (128,2.546942) (256,2.248957) (512,2.284604) (1024,1.863762) (2048,2.139978) (4096,2.071274) (8192,2.008321)
+};
+\addlegendentry{CPU}
+\addplot[ompblue,mark=*] coordinates {
+  (128,2.534629) (256,2.359797) (512,2.140388) (1024,2.209622) (2048,2.14622) (4096,2.200276) (8192,2.135525)
+};
+\addlegendentry{OMP 1}
+\addplot[ompblue,dashed,mark=square*] coordinates {
+  (128,4.821039) (256,4.718002) (512,4.340582) (1024,4.221958) (2048,4.299756) (4096,4.05776) (8192,3.970046)
+};
+\addlegendentry{OMP 2}
+\addplot[ompblue,densely dotted,mark=triangle*] coordinates {
+  (128,9.118052) (256,8.214461) (512,8.072179) (1024,7.04274) (2048,6.646285) (4096,6.212978) (8192,6.056319)
+};
+\addlegendentry{OMP 4}
+\addplot[simred,mark=*] coordinates {
+  (128,12.80313) (256,14.96897) (512,13.24378) (1024,17.31038) (2048,16.17705) (4096,14.50752) (8192,11.2061)
+};
+\addlegendentry{SIMD 1}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (128,24.84777) (256,24.70144) (512,33.05204) (1024,31.85951) (2048,29.76795) (4096,21.21282) (8192,20.27519)
+};
+\addlegendentry{SIMD 2}
+\addplot[simred,densely dotted,mark=triangle*] coordinates {
+  (128,30.93145) (256,29.45438) (512,60.43666) (1024,57.41689) (2048,56.71811) (4096,40.36381) (8192,26.25953)
+};
+\addlegendentry{SIMD 4}
+\addplot[cudagreen,mark=star] coordinates {
+  (128,27.67568) (256,53.89474) (512,95.25581) (1024,154.566) (2048,195.2655) (4096,119.6322) (8192,94.02582)
+};
+\addlegendentry{CUDA}
+\end{axis}
+\end{tikzpicture}
+\caption{Длина строки N при M = 1024 (Гбайт/с)}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[softplot,
+  xlabel={Число строк $M$},ylabel={Гбайт/с},
+  xmode=log,log basis x=2,ymode=log,log basis y=10,legend columns=4,
+  xtick={128,256,512,1024,2048,4096,8192},xticklabels={128,256,512,1024,2048,4096,8192},
+  enlarge x limits=0.02,enlarge y limits=0.07,/pgfplots/log ticks with fixed point]
+\addplot[black,mark=diamond*] coordinates {
+  (128,1.180164) (256,1.82838) (512,1.649223) (1024,1.863762) (2048,2.02888) (4096,2.044195) (8192,1.992165)
+};
+\addlegendentry{CPU}
+\addplot[ompblue,mark=*] coordinates {
+  (128,1.578705) (256,1.762905) (512,2.097047) (1024,2.209622) (2048,1.8283) (4096,2.15626) (8192,2.257376)
+};
+\addlegendentry{OMP 1}
+\addplot[ompblue,dashed,mark=square*] coordinates {
+  (128,3.338351) (256,3.833215) (512,4.246966) (1024,4.221958) (2048,4.323468) (4096,3.94693) (8192,3.979345)
+};
+\addlegendentry{OMP 2}
+\addplot[ompblue,densely dotted,mark=triangle*] coordinates {
+  (128,6.657625) (256,7.656634) (512,7.976995) (1024,7.04274) (2048,6.845049) (4096,6.250709) (8192,6.05703)
+};
+\addlegendentry{OMP 4}
+\addplot[simred,mark=*] coordinates {
+  (128,9.238555) (256,13.14005) (512,13.09901) (1024,17.31038) (2048,11.77596) (4096,12.78508) (8192,9.294084)
+};
+\addlegendentry{SIMD 1}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (128,24.9661) (256,24.84777) (512,22.02891) (1024,31.85951) (2048,26.2801) (4096,20.56157) (8192,16.68337)
+};
+\addlegendentry{SIMD 2}
+\addplot[simred,densely dotted,mark=triangle*] coordinates {
+  (128,38.83615) (256,39.86981) (512,46.39717) (1024,57.41689) (2048,42.95242) (4096,29.43113) (8192,23.45726)
+};
+\addlegendentry{SIMD 4}
+\addplot[cudagreen,mark=star] coordinates {
+  (128,34.13333) (256,46.77802) (512,132.129) (1024,154.566) (2048,190.5116) (4096,206.0881) (8192,204.162)
+};
+\addlegendentry{CUDA}
+\end{axis}
+\end{tikzpicture}
+\caption{Число строк M при N = 1024 (Гбайт/с)}
+\end{figure}
+
+При $1024\times8192$ и $8192\times1024$ объём входа и выхода одинаков и равен 64 МиБ. Ядро CUDA обработало эти данные со скоростью 94,03 и 204,16 Гбайт/с соответственно (при пиковой пропускной способности GDDR6 на RTX 3060 Laptop около 336 Гбайт/с, что с учётом трёх проходов ядра по глобальной памяти соответствует высокой загрузке контроллера). Разница более чем в два раза связана с распределением элементов между блоками.
+
+\chapter*{Время выполнения}
+\addcontentsline{toc}{chapter}{Время выполнения}
+
+
+По вертикали отложено время в миллисекундах в логарифмическом масштабе. Чем ниже расположена точка, тем быстрее версия обработала матрицу.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[softplot,
+  xlabel={Длина строки $N$},ylabel={мс},
+  xmode=log,log basis x=2,ymode=log,log basis y=10,legend columns=4,
+  xtick={128,256,512,1024,2048,4096,8192},xticklabels={128,256,512,1024,2048,4096,8192},
+  enlarge x limits=0.02,enlarge y limits=0.07,/pgfplots/log ticks with fixed point]
+\addplot[black,mark=diamond*] coordinates {
+  (128,0.4117) (256,0.9325) (512,1.8359) (1024,4.5009) (2048,7.8399) (4096,16.1999) (8192,33.4154)
+};
+\addlegendentry{CPU}
+\addplot[ompblue,mark=*] coordinates {
+  (128,0.4137) (256,0.8887) (512,1.9596) (1024,3.7964) (2048,7.8171) (4096,15.2501) (8192,31.425)
+};
+\addlegendentry{OMP 1}
+\addplot[ompblue,dashed,mark=square*] coordinates {
+  (128,0.2175) (256,0.4445) (512,0.9663) (1024,1.9869) (2048,3.9019) (4096,8.2692) (8192,16.9038)
+};
+\addlegendentry{OMP 2}
+\addplot[ompblue,densely dotted,mark=triangle*] coordinates {
+  (128,0.115) (256,0.2553) (512,0.5196) (1024,1.1911) (2048,2.5243) (4096,5.4007) (8192,11.0808)
+};
+\addlegendentry{OMP 4}
+\addplot[simred,mark=*] coordinates {
+  (128,0.0819) (256,0.1401) (512,0.3167) (1024,0.4846) (2048,1.0371) (4096,2.3129) (8192,5.9886)
+};
+\addlegendentry{SIMD 1}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (128,0.0422) (256,0.0849) (512,0.1269) (1024,0.2633) (2048,0.5636) (4096,1.5818) (8192,3.3099)
+};
+\addlegendentry{SIMD 2}
+\addplot[simred,densely dotted,mark=triangle*] coordinates {
+  (128,0.0339) (256,0.0712) (512,0.0694) (1024,0.1461) (2048,0.2958) (4096,0.8313) (8192,2.5556)
+};
+\addlegendentry{SIMD 4}
+\addplot[cudagreen,mark=star] coordinates {
+  (128,0.037888) (256,0.038912) (512,0.044032) (1024,0.054272) (2048,0.08592) (4096,0.28048) (8192,0.713728)
+};
+\addlegendentry{CUDA}
+\end{axis}
+\end{tikzpicture}
+\caption{Длина строки N при M = 1024 (мс)}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[softplot,
+  xlabel={Число строк $M$},ylabel={мс},
+  xmode=log,log basis x=2,ymode=log,log basis y=10,legend columns=4,
+  xtick={128,256,512,1024,2048,4096,8192},xticklabels={128,256,512,1024,2048,4096,8192},
+  enlarge x limits=0.02,enlarge y limits=0.07,/pgfplots/log ticks with fixed point]
+\addplot[black,mark=diamond*] coordinates {
+  (128,0.8885) (256,1.147) (512,2.5432) (1024,4.5009) (2048,8.2692) (4096,16.4145) (8192,33.6864)
+};
+\addlegendentry{CPU}
+\addplot[ompblue,mark=*] coordinates {
+  (128,0.6642) (256,1.1896) (512,2.0001) (1024,3.7964) (2048,9.1764) (4096,15.5614) (8192,29.7287)
+};
+\addlegendentry{OMP 1}
+\addplot[ompblue,dashed,mark=square*] coordinates {
+  (128,0.3141) (256,0.5471) (512,0.9876) (1024,1.9869) (2048,3.8805) (4096,8.5014) (8192,16.8643)
+};
+\addlegendentry{OMP 2}
+\addplot[ompblue,densely dotted,mark=triangle*] coordinates {
+  (128,0.1575) (256,0.2739) (512,0.5258) (1024,1.1911) (2048,2.451) (4096,5.3681) (8192,11.0795)
+};
+\addlegendentry{OMP 4}
+\addplot[simred,mark=*] coordinates {
+  (128,0.1135) (256,0.1596) (512,0.3202) (1024,0.4846) (2048,1.4247) (4096,2.6245) (8192,7.2206)
+};
+\addlegendentry{SIMD 1}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (128,0.042) (256,0.0844) (512,0.1904) (1024,0.2633) (2048,0.6384) (4096,1.6319) (8192,4.0225)
+};
+\addlegendentry{SIMD 2}
+\addplot[simred,densely dotted,mark=triangle*] coordinates {
+  (128,0.027) (256,0.0526) (512,0.0904) (1024,0.1461) (2048,0.3906) (4096,1.1401) (8192,2.8609)
+};
+\addlegendentry{SIMD 4}
+\addplot[cudagreen,mark=star] coordinates {
+  (128,0.03072) (256,0.044832) (512,0.031744) (1024,0.054272) (2048,0.088064) (4096,0.162816) (8192,0.328704)
+};
+\addlegendentry{CUDA}
+\end{axis}
+\end{tikzpicture}
+\caption{Число строк M при N = 1024 (мс)}
+\end{figure}
+
+На графиках времени видно три чётких уровня производительности: верхняя группа~--- последовательный CPU и обычный OpenMP (ограничены скалярным \texttt{std::exp}), средняя группа~--- OpenMP + SIMD AVX2 (ускорение в 5--9 раз на поток), и нижняя кривая~--- CUDA, которая почти линейно масштабируется при росте $M \ge 512$ (от 0,0317 мс до 0,3287 мс при увеличении объёма данных в 16 раз). При малых размерах ($M \le 256$ или $N \le 256$) время CUDA выходит на нижнюю полку около 0,03--0,04 мс из-за фиксированных затрат запуска ядра и синхронизаций внутри блоков.
+
+\chapter*{Масштабируемость OpenMP}
+\addcontentsline{toc}{chapter}{Масштабируемость OpenMP}
+
+
+Для каждой версии и каждого размера ускорение рассчитано относительно одного потока той же версии, $S(p)=t(1)/t(p)$. По горизонтали отложено число потоков $p$ от 1 до 14 (число физических ядер Intel Core i7-12700H). Это отдельная серия замеров для размеров small ($128\times1024$), medium ($1024\times1024$) и large ($8192\times1024$).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[softplot,
+  xlabel={Число потоков $p$},ylabel={$S(p)$},xmin=1,xmax=14,xtick={1,...,14},ymin=0,legend columns=3]
+\addplot[ompblue,mark=*] coordinates {
+  (1,1) (2,2.195039) (3,3.329897) (4,4.588068) (5,5.48853) (6,6.308594) (7,3.753632) (8,3.941428) (9,4.341398) (10,4.511173) (11,4.92003) (12,5.401338) (13,4.101587) (14,5.778175)
+};
+\addlegendentry{128$\times$1024}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (1,1) (2,2.290368) (3,3.286451) (4,3.867385) (5,4.37412) (6,4.56197) (7,3.78341) (8,4.138317) (9,4.432153) (10,4.9077) (11,5.176766) (12,4.761058) (13,5.390496) (14,5.561947)
+};
+\addlegendentry{1024$\times$1024}
+\addplot[cudagreen,mark=triangle*] coordinates {
+  (1,1) (2,1.776266) (3,2.260581) (4,2.722844) (5,3.024192) (6,3.315655) (7,2.80313) (8,3.12525) (9,3.398768) (10,3.56997) (11,3.686128) (12,3.966339) (13,3.899446) (14,3.993723)
+};
+\addlegendentry{8192$\times$1024}
+\end{axis}
+\end{tikzpicture}
+\caption{OpenMP}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[softplot,
+  xlabel={Число потоков $p$},ylabel={$S(p)$},xmin=1,xmax=14,xtick={1,...,14},ymin=0,legend columns=3]
+\addplot[ompblue,mark=*] coordinates {
+  (1,1) (2,1.973753) (3,1.740741) (4,2.96063) (5,2.94902) (6,3.580952) (7,4.131868) (8,4.641975) (9,4.72956) (10,5.258741) (11,3.916667) (12,3.056911) (13,3.255411) (14,3.241379)
+};
+\addlegendentry{128$\times$1024}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (1,1) (2,2.072594) (3,3.100957) (4,3.361515) (5,3.971201) (6,3.386102) (7,3.869254) (8,4.241492) (9,4.606254) (10,3.951829) (11,4.741039) (12,5.32977) (13,3.243744) (14,3.505138)
+};
+\addlegendentry{1024$\times$1024}
+\addplot[cudagreen,mark=triangle*] coordinates {
+  (1,1) (2,1.628492) (3,1.917516) (4,1.957905) (5,2.597214) (6,2.411799) (7,2.513882) (8,2.65718) (9,2.999523) (10,3.014777) (11,2.735969) (12,2.704179) (13,2.980034) (14,3.204335)
+};
+\addlegendentry{8192$\times$1024}
+\end{axis}
+\end{tikzpicture}
+\caption{OpenMP с векторизацией (AVX2)}
+\end{figure}
+
+На графике обычного OpenMP чётко видна особенность гибридной архитектуры Intel Core i7-12700H (6 быстрых P-ядер и 8 более медленных E-ядер): при $p = 1\dots6$ ускорение стабильно растёт, а ровно при $p = 7$ на всех трёх размерах происходит провал ($6{,}31 \to 3{,}75$ на $128\times1024$; $4{,}56 \to 3{,}78$ на $1024\times1024$; $3{,}32 \to 2{,}80$ на $8192\times1024$). Это вызвано статическим распределением итераций OpenMP по умолчанию: каждый поток получает равное число строк, но 7-й поток попадает на медленное E-ядро, и остальные шесть P-ядер простаивают на барьере в его ожидании. Далее при $p = 8\dots14$ объём работы на одно E-ядро уменьшается, и на $1024\times1024$ достигается максимум $S(14) = 5{,}56$ (0,8709 мс против 4,8439 мс).
+
+У версии OpenMP + SIMD (AVX2) масштабируемость по потокам ниже, чем у скалярного OpenMP: на крупной матрице $8192\times1024$ (64 МиБ) ускорение насыщается уже на 5--10 потоках около $S \approx 2{,}6\text{--}3{,}2$ (минимум 1,9610 мс при $p = 14$), поскольку векторизованные вычисления перестают упираться в CPU и полностью насыщают пропускную способность подсистемы памяти (ОЗУ). На матрице $1024\times1024$ (8 МиБ, помещается в L3) пик достигается при $p = 12$ ($S = 5{,}33$, время 0,1216 мс), а на малой $128\times1024$~--- при $p = 10$ ($S = 5{,}26$, время 0,0143 мс), после чего при $p > 10$ начинают преобладать накладные расходы синхронизации потоков OpenMP (длительность всей задачи составляет около 15--25 мкс).
+
+\chapter*{Анализ результатов}
+\addcontentsline{toc}{chapter}{Анализ результатов}
+
+\Needspace{5\baselineskip}
+\subsection*{Число потоков, векторизация AVX2 и границы кэша}
+
+В базовом OpenMP без SIMD основную долю времени ($\approx$85--90\%) занимает скалярный вызов \texttt{std::exp}, поэтому задача является вычислительно ограниченной (\textit{compute-bound}). На матрице $1024\times1024$ переход с 1 на 2 и 4 потока OpenMP сокращает время с 3,7964 до 1,9869 и 1,1911 мс (ускорение $3{,}78\times$ относительно последовательной версии).
+
+После включения полной AVX2-векторизации (\texttt{/arch:AVX2 /fp:fast}) компилятор векторизует все четыре внутренних цикла, заменяя скалярный \texttt{expf} на 8-элементную функцию SVML \texttt{\_\_vdecl\_expf8}. В результате уже однопоточный SIMD работает за 0,4846 мс ($9{,}29\times$ быстрее Naive CPU), а 4 потока SIMD~--- за 0,1461 мс ($30{,}81\times$).
+
+При этом отчётливо проявляются \textbf{границы кэша и переход в \textit{memory-bound} режим}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item Для матриц суммарным объёмом (вход + выход) до 16 МиБ ($1024\times512$, $1024\times1024$, $1024\times2048$) данные полностью помещаются в 24 МиБ кэша L3 процессора, и SIMD 4 достигает 56,7--60,4 Гбайт/с эффективной пропускной способности (28,4--30,2 GFLOPS).
+  \item При росте объёма данных до 32--64 МиБ ($1024\times4096$, $1024\times8192$, $4096\times1024$, $8192\times1024$) матрицы перестают помещаться в L3 и вытесняются в ОЗУ. Эффективная пропускная способность SIMD 4 закономерно падает до 23,5--26,3 Гбайт/с (реальный трафик через ОЗУ с учётом повторных проходов по строке близок к пределу двухканальной памяти ноутбука), а ускорение относительно CPU снижается с $30{,}8\times$ до $11{,}8\text{--}13{,}1\times$. В отличие от сборки без \texttt{/arch:AVX2 /fp:fast}, даже на самых больших матрицах SIMD остаётся более чем на порядок быстрее последовательного CPU.
+\end{itemize}
+
+\Needspace{5\baselineskip}
+\subsection*{Как форма матрицы влияет на CUDA}
+
+Сравним две матрицы с одинаковым числом элементов ($8\,388\,608$ значений \texttt{float}, суммарный объём 64 МиБ). Последовательный CPU и SIMD 4 обрабатывают их примерно за одинаковое время, а на GPU разница превышает два раза.
+
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrrr}\toprule
+Размер & Блоки & Элементов на поток & CPU, мс & SIMD 4, мс & CUDA, мс \\
+\midrule
+$1024\times8192$ & 1024 & 32 & 33,4154 & 2,5556 & 0,713728 \\
+$8192\times1024$ & 8192 & 4 & 33,6864 & 2,8609 & 0,328704 \\
+\bottomrule\end{tabular}
+\end{table}
+
+При $1024\times8192$ каждый из 256 потоков блока последовательно обходит по 32 элемента строки в трёх проходах, а одна строка занимает 32 КиБ (вход и выход~--- 64 КиБ на блок), что повышает давление на кэш L1/L2 мультипроцессоров и снижает эффективность сокрытия задержек памяти (94,03 Гбайт/с). При $8192\times1024$ независимых блоков в 8 раз больше (8192 против 1024), а каждая строка компактнее (4 КиБ), благодаря чему планировщик GPU эффективнее перекрывает обращения к GDDR6 вычислениями, достигая 204,16 Гбайт/с и ускорения $102{,}48\times$.
+
+На коротких строках и малом числе строк ($1024\times128$, $128\times1024$) действуют два ограничения: при $N = 128$ половина из 256 потоков блока простаивает при чтении, но участвует в редукциях и барьерах \texttt{\_\_syncthreads()}, а при $M = 128$ блоков слишком мало для полной загрузки всех SM видеокарты. Поэтому на матрицах объёмом 1 МиБ ускорение CUDA составляет $10{,}9\text{--}28{,}9\times$, и SIMD 4 на CPU оказывается сопоставим с GPU.
+
+\chapter*{Выводы}
+\addcontentsline{toc}{chapter}{Выводы}
+
+
+В работе реализован и исследован численно устойчивый построчный Softmax на CPU (последовательная версия, OpenMP и OpenMP + SIMD AVX2) и GPU (CUDA). Все оптимизированные версии подтвердили корректность относительно CPU-эталона: максимальная абсолютная ошибка CUDA на всех 13 размерах не превысила $4{,}47\cdot 10^{-8}$, относительная~--- $5{,}28\cdot 10^{-6}$, а у AVX2-версии с \texttt{/fp:fast} на матрице $1024\times1024$ составила $\Delta = 1{,}49\cdot 10^{-8}$ и $\delta = 1{,}72\cdot 10^{-6}$.
+
+На базовой матрице $1024\times1024$ последовательная версия выполнилась за 4,5009 мс, OpenMP на 4 потоках~--- за 1,1911 мс ($3{,}78\times$), OpenMP + SIMD (AVX2) на 4 потоках~--- за 0,1461 мс ($30{,}81\times$), а ядро CUDA~--- за 0,054272 мс ($82{,}93\times$). Ключевым условием ускорения на CPU стала полная векторизация всех четырёх циклов (включая векторный \texttt{exp} через SVML при флагах \texttt{/arch:AVX2 /fp:fast}), что перевело задачу из вычислительно ограниченной в ограниченную пропускной способностью памяти и кэша L3.
+
+На GPU максимальное ускорение $102{,}48\times$ (102,08 GFLOPS, 204,16 Гбайт/с) достигнуто на матрице $8192\times1024$ с большим числом независимых блоков. Для приложений, где входные и выходные данные находятся в ОЗУ CPU, итоговый выигрыш GPU следует дополнительно оценивать с учётом времени пересылок \texttt{cudaMemcpy} (Host-to-Device и Device-to-Host).
+
+\chapter*{Приложение}
+\addcontentsline{toc}{chapter}{Приложение}
+
+Исходный код всех реализаций лабораторной работы (\texttt{main.cpp}, \texttt{main\_openmp.cpp}, \texttt{main\_openmp\_simd.cpp}, \texttt{main\_cuda.cu}) размещён в репозитории:
+
+\medskip
+\noindent\url{https://github.com/re-dvnnya/accai_labs/tree/main/lab1_softmax}
+
+\end{document}

@@ -1,0 +1,31 @@
+# Build artifacts (C/C++/CUDA/MSVC)
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.idb
+*.out
+
+# LaTeX temporary files (keep .tex and .pdf)
+*.aux
+*.log
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+
+# IDE & OS temporary files
+.vscode/
+~$*
+Thumbs.db
+.DS_Store
