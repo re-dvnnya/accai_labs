@@ -1,0 +1,741 @@
+% !TeX program = pdflatex
+% UTF-8. Для содержания соберите дважды.
+\documentclass[12pt, a4paper]{report}
+\usepackage[a4paper, mag=1000, left=2.5cm, right=1cm, top=2cm, bottom=2cm, headsep=0.7cm, footskip=1cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[english,russian]{babel}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage{indentfirst}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ompblue}{RGB}{30,94,165}
+\definecolor{simred}{RGB}{188,71,14}
+\definecolor{cudagreen}{RGB}{0,111,78}
+\pgfplotsset{matplot/.style={
+  width=0.94\linewidth,height=6.8cm,
+  grid=major,major grid style={black!14},
+  tick label style={font=\footnotesize},label style={font=\small},
+  legend style={at={(0.5,-0.28)},anchor=north,draw=none,font=\footnotesize,
+  /tikz/every even column/.append style={column sep=6pt}},
+  legend cell align=left,mark size=1.4pt,
+  every axis plot/.append style={line width=0.85pt}
+}}
+\usepackage{booktabs}
+\usepackage{graphicx,amssymb,placeins}
+
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  citecolor=black
+}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codekw}{RGB}{0,0,180}
+\definecolor{codecom}{RGB}{0,128,0}
+\definecolor{codestr}{RGB}{163,21,21}
+\definecolor{codenum}{RGB}{140,140,140}
+\definecolor{codefun}{RGB}{121,94,38}
+\definecolor{codeconst}{RGB}{175,0,219}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\small,
+  columns=fullflexible, keepspaces=true,
+  extendedchars=true,
+  keywordstyle=\color{codekw}\bfseries,
+  morekeywords={constexpr,auto,nullptr},
+  emph={fmaf,omp_set_num_threads,__syncthreads},
+  emphstyle=\color{codefun},
+  emph={[2]blockIdx,threadIdx,blockDim,TILE_SIZE,BM,BN,BK,TM,TN},
+  emphstyle={[2]\color{codeconst}},
+  commentstyle=\color{codecom}\itshape,
+  stringstyle=\color{codestr},
+  numbers=left,
+  numberstyle=\tiny\color{codenum},
+  numbersep=8pt,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true, breakatwhitespace=false, aboveskip=4pt, belowskip=10pt, lineskip=-0.30pt,
+  showstringspaces=false,
+  tabsize=4,
+  literate=
+  {×}{{\ensuremath{\times}}}1 {·}{{\ensuremath{\cdot}}}1 {≈}{{\ensuremath{\approx}}}1 {→}{{\ensuremath{\to}}}1
+  {а}{{\cyra}}1 {б}{{\cyrb}}1 {в}{{\cyrv}}1 {г}{{\cyrg}}1 {д}{{\cyrd}}1 {е}{{\cyre}}1
+  {ё}{{\cyryo}}1 {ж}{{\cyrzh}}1 {з}{{\cyrz}}1 {и}{{\cyri}}1 {й}{{\cyrishrt}}1 {к}{{\cyrk}}1
+  {л}{{\cyrl}}1 {м}{{\cyrm}}1 {н}{{\cyrn}}1 {о}{{\cyro}}1 {п}{{\cyrp}}1 {р}{{\cyrr}}1
+  {с}{{\cyrs}}1 {т}{{\cyrt}}1 {у}{{\cyru}}1 {ф}{{\cyrf}}1 {х}{{\cyrh}}1 {ц}{{\cyrc}}1
+  {ч}{{\cyrch}}1 {ш}{{\cyrsh}}1 {щ}{{\cyrshch}}1 {ъ}{{\cyrhrdsn}}1 {ы}{{\cyrery}}1 {ь}{{\cyrsftsn}}1
+  {э}{{\cyrerev}}1 {ю}{{\cyryu}}1 {я}{{\cyrya}}1
+  {А}{{\CYRA}}1 {Б}{{\CYRB}}1 {В}{{\CYRV}}1 {Г}{{\CYRG}}1 {Д}{{\CYRD}}1 {Е}{{\CYRE}}1
+  {Ё}{{\CYRYO}}1 {Ж}{{\CYRZH}}1 {З}{{\CYRZ}}1 {И}{{\CYRI}}1 {Й}{{\CYRISHRT}}1 {К}{{\CYRK}}1
+  {Л}{{\CYRL}}1 {М}{{\CYRM}}1 {Н}{{\CYRN}}1 {О}{{\CYRO}}1 {П}{{\CYRP}}1 {Р}{{\CYRR}}1
+  {С}{{\CYRS}}1 {Т}{{\CYRT}}1 {У}{{\CYRU}}1 {Ф}{{\CYRF}}1 {Х}{{\CYRH}}1 {Ц}{{\CYRC}}1
+  {Ч}{{\CYRCH}}1 {Ш}{{\CYRSH}}1 {Щ}{{\CYRSHCH}}1 {Ъ}{{\CYRHRDSN}}1 {Ы}{{\CYRERY}}1 {Ь}{{\CYRSFTSN}}1
+  {Э}{{\CYREREV}}1 {Ю}{{\CYRYU}}1 {Я}{{\CYRYA}}1
+  {№}{{\textnumero}}1 {Δ}{{$\Delta$}}1 {²}{{$^2$}}1 {—}{{\textemdash}}1 {–}{{\textendash}}1 {≤}{{$\leq$}}1,
+}
+\renewcommand{\lstlistingname}{Листинг}
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
+
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\begin{document}
+
+\def\contentsname{Содержание}
+
+% Титульный лист
+\begin{titlepage}
+\begin{center}
+\textsc{Федеральное государственное автономное образовательное учреждение высшего образования
+«Национальный исследовательский Нижегородский государственный университет им. Н. И. Лобачевского»\\[5mm]
+Институт информационных технологий, математики и механики\\[2mm]
+Кафедра МОСТ}
+
+\vfill
+
+\textbf{ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ №2 \\[3mm]
+«Умножение матриц на CPU и GPU»}
+
+\vspace{20mm}
+\end{center}
+
+\begin{flushright}
+Выполнил:\\
+Студент группы 3826М1сФИкг1\\
+Красавин Данил Павлович\\[5mm]
+
+Проверил:\\
+доцент кафедры ВВиСП, к.т.н.\\
+Горшков Антон Валерьевич
+\end{flushright}%
+\vfill
+\begin{center}
+ Нижний Новгород \\
+ \the\year
+\end{center}
+\end{titlepage}
+
+\setcounter{page}{2}
+\tableofcontents
+
+\chapter*{Введение}
+\addcontentsline{toc}{chapter}{Введение}
+
+\textbf{Цель работы}~--- реализовать умножение матриц $C = A \cdot B$ на CPU (последовательно, с OpenMP и с SIMD) и на GPU (наивное ядро, разделяемая память и регистровое блокирование), а также сравнить их скорость на матрицах разного размера.
+
+\Needspace{5\baselineskip}
+\subsection*{Постановка задачи}
+
+Даны две матрицы $A$ ($M \times K$) и $B$ ($K \times N$) из чисел \texttt{float32}, записанные построчно (row-major). Нужно вычислить матрицу $C = A \cdot B$ размера $M \times N$:
+
+\[
+  C_{ij} = \sum_{k=0}^{K-1} A_{ik} \cdot B_{kj}, \qquad 0 \le i < M,\quad 0 \le j < N.
+\]
+
+В опытах используются квадратные матрицы $N \times N \times N$ для $N$ от 64 до 8192. Для одного элемента $C_{ij}$ нужно $K$ умножений и $K$ сложений, поэтому всего выполняется $2MKN$ операций (для квадратной матрицы~--- $2N^3$). Сами матрицы занимают $4(MK + KN + MN)$ байт (для квадратной~--- $12N^2$ байт).
+
+На каждый байт данных приходится $\frac{2N^3}{12N^2} = \frac{N}{6}$ операций. Чем больше $N$, тем больше раз используется каждый элемент $A$ и $B$. В наивном варианте элементы матрицы $B$ читаются по столбцам с большим шагом, из-за чего часто происходят промахи кэша. Ускорить расчёт можно, если читать данные подряд (на CPU) или загружать их блоками в быструю локальную память (на GPU).
+
+\chapter*{Реализация на CPU}
+\addcontentsline{toc}{chapter}{Реализация на CPU}
+
+Матрицы хранятся в одномерных векторах \texttt{std::vector<float>}: элемент $A_{ik}$ расположен по индексу $i \cdot K + k$, элемент $B_{kj}$~--- по индексу $k \cdot N + j$, элемент $C_{ij}$~--- по индексу $i \cdot N + j$.
+
+\Needspace{5\baselineskip}
+\subsection*{Последовательный вариант (Naive CPU)}
+\begin{lstlisting}[style=cpp]
+for (int i = 0; i < M; i++) {
+    const float* a_row = A.data() + i * K;
+    float* c_row = C.data() + i * N;
+
+    for (int j = 0; j < N; j++) {
+        float sum = 0.0f;
+        for (int k = 0; k < K; k++) {
+            sum += a_row[k] * B[k * N + j];
+        }
+        c_row[j] = sum;
+    }
+}
+\end{lstlisting}
+
+Обычный порядок циклов \texttt{i-j-k} повторяет формулу из постановки задачи. По строке $A$ мы идём подряд, а по столбцу $B$~--- с шагом $N$ элементов ($4N$ байт). На $N = 1024$ и $2048$ такой шаг (4 и 8 КиБ) плохо ложится в кэш процессора, и скорость резко падает.
+
+\Needspace{5\baselineskip}
+\subsection*{Распараллеливание OpenMP}
+\begin{lstlisting}[style=cpp]
+#pragma omp parallel for
+for (int i = 0; i < M; i++) {
+    const int k_dim = K;
+    const int n_dim = N;
+    const float* a_row = A.data() + i * k_dim;
+    float* c_row = C.data() + i * n_dim;
+
+    for (int j = 0; j < n_dim; j++) {
+        float sum = 0.0f;
+        for (int k = 0; k < k_dim; k++) {
+            sum += a_row[k] * B[k * n_dim + j];
+        }
+        c_row[j] = sum;
+    }
+}
+\end{lstlisting}
+
+Внешний цикл по строкам $i$ делится между потоками OpenMP. Каждый поток пишет в свои строки матрицы $C$, поэтому потоки не мешают друг другу. Локальные копии \texttt{k\_dim} и \texttt{n\_dim} нужны, чтобы компилятор MSVC держал границы циклов в регистрах.
+
+\Needspace{5\baselineskip}
+\subsection*{OpenMP + SIMD-векторизация}
+\begin{lstlisting}[style=cpp]
+#pragma omp parallel for
+for (int i = 0; i < M; i++) {
+    const int k_dim = K;
+    const int n_dim = N;
+    const float* a_row = A.data() + i * k_dim;
+    float* c_row = C.data() + i * n_dim;
+
+    #pragma omp simd
+    for (int j = 0; j < n_dim; j++) c_row[j] = 0.0f;
+
+    for (int k = 0; k < k_dim; k++) {
+        const float a_ik = a_row[k];
+        const float* b_row = B.data() + k * n_dim;
+
+        #pragma omp simd
+        for (int j = 0; j < n_dim; j++) {
+            c_row[j] += a_ik * b_row[j];
+        }
+    }
+}
+\end{lstlisting}
+
+Здесь сделаны два изменения:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Порядок циклов \texttt{i-k-j}:} мы фиксируем число \texttt{a\_ik} и идём по \texttt{j} подряд по строкам \texttt{b\_row} и \texttt{c\_row}. Так кэш работает намного лучше, а данные можно загружать сразу векторами.
+  \item \textbf{Директива \texttt{\#pragma omp simd} и флаги \texttt{/arch:AVX2 /fp:fast}:} по отчёту MSVC \texttt{/Qvec-report:2} цикл по \texttt{j} векторизуется (\texttt{info C5001}) и обрабатывает по 8 чисел \texttt{float} за одну инструкцию AVX2.
+\end{itemize}
+
+\chapter*{Реализация на GPU (CUDA)}
+\addcontentsline{toc}{chapter}{Реализация на GPU (CUDA)}
+
+В файле \texttt{main\_cuda.cu} написаны три версии ядра: простая (через обычную память GPU), с разделяемой памятью блока (\texttt{\_\_shared\_\_}) и с накоплением результата в регистрах.
+
+\Needspace{5\baselineskip}
+\subsection*{Наивное ядро (Naive Kernel)}
+\begin{lstlisting}[style=cpp]
+__global__ void matmul_naive_kernel(
+    const float* A, const float* B, float* C, int M, int K, int N
+) {
+    int row = blockIdx.y * blockDim.y + threadIdx.y;
+    int col = blockIdx.x * blockDim.x + threadIdx.x;
+    if (row >= M || col >= N) return;
+
+    float sum = 0.0f;
+    for (int k = 0; k < K; k++) {
+        sum += A[row * K + k] * B[k * N + col];
+    }
+    C[row * N + col] = sum;
+}
+\end{lstlisting}
+
+Каждый поток блока $16 \times 16$ считает один элемент $C_{\text{row},\text{col}}$, на каждом шаге читая элементы $A$ и $B$ прямо из медленной глобальной памяти GPU. Потоки не делятся данными друг с другом.
+
+\Needspace{5\baselineskip}
+\subsection*{Тайлинг в разделяемой памяти (Shared Memory)}
+\begin{lstlisting}[style=cpp]
+constexpr int TILE_SIZE = 16;
+__shared__ float As[TILE_SIZE][TILE_SIZE];
+__shared__ float Bs[TILE_SIZE][TILE_SIZE];
+
+for (int t = 0; t < (K + TILE_SIZE - 1) / TILE_SIZE; t++) {
+    As[ty][tx] = (row < M && a_col < K) ? A[row * K + a_col] : 0.0f;
+    Bs[ty][tx] = (b_row < K && col < N) ? B[b_row * N + col] : 0.0f;
+    __syncthreads();
+
+    #pragma unroll
+    for (int k = 0; k < TILE_SIZE; k++)
+        sum += As[ty][k] * Bs[k][tx];
+    __syncthreads();
+}
+\end{lstlisting}
+
+Блок из $16 \times 16$ потоков загружает небольшие квадраты (тайлы) $16 \times 16$ из $A$ и $B$ в быструю общую память блока \texttt{\_\_shared\_\_}. После барьера \texttt{\_\_syncthreads()} все потоки считают произведения уже из быстрой памяти. За счёт этого обращений к глобальной памяти становится в 16 раз меньше.
+
+\Needspace{5\baselineskip}
+\subsection*{Регистровое блокирование (Register Blocking)}
+\begin{lstlisting}[style=cpp]
+constexpr int BM = 64, BN = 64, BK = 16, TM = 4, TN = 4;
+__shared__ float As[BK][BM];
+__shared__ float Bs[BK][BN];
+float acc[TM][TN] = {}, reg_a[TM], reg_b[TN];
+
+for (int t = 0; t < (K + BK - 1) / BK; t++) {
+    // 256 потоков загружают блоки As (64x16) и Bs (16x64) по 4 элемента
+    ...
+    __syncthreads();
+    #pragma unroll
+    for (int k = 0; k < BK; k++) {
+        for (int m = 0; m < TM; m++) reg_a[m] = As[k][ty * TM + m];
+        for (int n = 0; n < TN; n++) reg_b[n] = Bs[k][tx * TN + n];
+        for (int m = 0; m < TM; m++)
+            for (int n = 0; n < TN; n++)
+                acc[m][n] = fmaf(reg_a[m], reg_b[n], acc[m][n]);
+    }
+    __syncthreads();
+}
+\end{lstlisting}
+
+Блок из $16 \times 16 = 256$ потоков считает сразу квадрат $64 \times 64$ матрицы $C$: каждый поток отвечает не за один элемент, а за подматрицу $4 \times 4$ в своих регистрах (\texttt{acc[4][4]}). За шаг по \texttt{k} поток читает из \texttt{\_\_shared\_\_} 8 чисел (4 из $A$ и 4 из $B$), но делает с ними 16 умножений со сложением (\texttt{fmaf}). Так снижается нагрузка и на глобальную память, и на разделяемую память.
+
+\chapter*{Методика измерений}
+\addcontentsline{toc}{chapter}{Методика измерений}
+
+Все эксперименты проведены на одной машине под управлением Windows 11:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{CPU:} Intel Core i7-12700H (14 физических ядер: 6 P-ядер + 8 E-ядер, 20 логических потоков, 24 МиБ L3-кэша).
+  \item \textbf{GPU:} NVIDIA GeForce RTX 3060 Laptop GPU (архитектура Ampere \texttt{sm\_86}, 30 SM, 6 Гбайт GDDR6, драйвер 621.47).
+  \item \textbf{Инструменты:} MSVC 19.52.37029 (x64), OpenMP \texttt{vcomp140.dll} 14.52.37029.0, NVCC 13.5.79, CUDA Runtime 13.5.
+\end{itemize}
+
+\begin{lstlisting}[style=cpp,numbers=none,basicstyle=\ttfamily\footnotesize]
+cl /EHsc /O2 main.cpp
+cl /EHsc /O2 /openmp main_openmp.cpp
+cl /EHsc /O2 /openmp:experimental /arch:AVX2 /fp:fast main_openmp_simd.cpp
+nvcc -O3 -arch=sm_86 main_cuda.cu
+\end{lstlisting}
+
+Элементы матриц $A$ и $B$ задавались генератором \texttt{std::mt19937(42)} равномерно на отрезке $[0, 1]$, чтобы все версии получали одни и те же данные и в матрице $C$ не возникали значения около нуля (которые искажают относительную ошибку).
+
+\Needspace{5\baselineskip}
+\subsection*{Порядок измерений}
+
+В программах \texttt{main.cpp} и \texttt{main\_openmp.cpp} перед замером выполняются 3 прогревочных запуска и 7 основных, после чего берётся медиана (4-е значение после сортировки). Для \texttt{main\_openmp\_simd.cpp} и \texttt{main\_cuda.cu} на малых размерах используется 5 прогревов и 21 замер, а на крупных ($N \ge 2048$) число повторов уменьшено до 3--9, чтобы ускорить сбор данных. На CPU время измерялось через \texttt{std::chrono::steady\_clock}, на GPU~--- через \texttt{cudaEventRecord} (без учёта копирования \texttt{cudaMemcpy}).
+
+Для наивного алгоритма \texttt{i-j-k} (\texttt{main.cpp} и \texttt{main\_openmp.cpp}) матрицы $4096$ и $8192$ не запускались: уже на $2048$ один прогон занимает 22--61 секунду, поэтому на $4096$ и $8192$ расчёт занял бы десятки минут и часы. Для OpenMP + SIMD и всех трёх CUDA-ядер замеры выполнены на всех размерах до $8192$.
+
+\Needspace{5\baselineskip}
+\subsection*{Расчёт метрик}
+
+Пусть $t$~--- медианное время в миллисекундах, $\tau = t / 1000$~--- время в секундах.
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Время $t$ (мс)}~--- сколько времени заняло вычисление $C = A \cdot B$.
+  \item \textbf{Производительность $P$ (GFLOPS)}~--- сколько миллиардов вещественных операций выполняется за секунду (всего $2MKN$ операций, для квадратной матрицы $2N^3$):
+  \[
+    P = \frac{2MKN}{\tau \cdot 10^9} = \frac{2N^3}{\tau \cdot 10^9}\quad\text{GFLOPS}.
+  \]
+  \item \textbf{Пропускная способность $B$ (Гбайт/с)}~--- минимальный объём данных (чтение $A$, чтение $B$ и запись $C$, по 4 байта на элемент), делённый на время:
+  \[
+    B = \frac{4(MK + KN + MN)}{\tau \cdot 10^9} = \frac{12N^2}{\tau \cdot 10^9}\quad\text{Гбайт/с}.
+  \]
+  Поскольку число операций растёт как $N^3$, а объём данных~--- как $N^2$, при выходе скорости $P$ на максимум величина $B$ с ростом $N$ уменьшается.
+  \item \textbf{Ускорение $S$}~--- во сколько раз версия быстрее наивного CPU на том же размере: $S = t_{\mathrm{CPU}} / t$.
+\end{itemize}
+
+\chapter*{Проверка корректности}
+\addcontentsline{toc}{chapter}{Проверка корректности}
+
+В качестве эталона $R$ используется последовательная CPU-реализация (\texttt{main.cpp}). По всей матрице $C$ вычислялись максимальная абсолютная $\Delta$ и максимальная относительная $\delta$ ошибки:
+
+\[
+  \Delta = \max_{i,j} |C_{ij} - R_{ij}|, \qquad
+  \delta = \max_{i,j} \frac{|C_{ij} - R_{ij}|}{\max(|R_{ij}|, 10^{-6})}.
+\]
+
+\Needspace{5\baselineskip}
+\subsection*{Сравнение всех реализаций на матрице $1024\times1024\times1024$}
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrr}\toprule
+Версия & $\Delta$ & $\delta$ \\
+\midrule
+OpenMP & 0 & 0 \\
+OpenMP + SIMD & $9{,}155\cdot 10^{-5}$ & $3{,}574\cdot 10^{-7}$ \\
+CUDA Naive & $9{,}155\cdot 10^{-5}$ & $3{,}574\cdot 10^{-7}$ \\
+CUDA Shared Memory & $9{,}155\cdot 10^{-5}$ & $3{,}574\cdot 10^{-7}$ \\
+CUDA Register Blocking & $9{,}155\cdot 10^{-5}$ & $3{,}574\cdot 10^{-7}$ \\
+\bottomrule\end{tabular}
+\end{table}
+
+Обычный OpenMP считает в том же порядке, что и последовательный CPU, поэтому ошибка равна нулю. Векторизованная версия и все три CUDA-ядра используют операцию FMA (умножение и сложение за одно округление вместо двух), из-за чего появляется небольшое расхождение в последних разрядах \texttt{float32} ($\delta \approx 3{,}57\cdot 10^{-7}$).
+
+\Needspace{5\baselineskip}
+\subsection*{Погрешности CUDA на разных размерах}
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrr}\toprule
+Размер $N \times N \times N$ & $\Delta$ & $\delta$ \\
+\midrule
+$64\times64\times64$ & $3{,}815\cdot 10^{-6}$ & $2{,}378\cdot 10^{-7}$ \\
+$128\times128\times128$ & $7{,}629\cdot 10^{-6}$ & $2{,}378\cdot 10^{-7}$ \\
+$256\times256\times256$ & $2{,}289\cdot 10^{-5}$ & $3{,}518\cdot 10^{-7}$ \\
+$512\times512\times512$ & $4{,}578\cdot 10^{-5}$ & $3{,}531\cdot 10^{-7}$ \\
+$1024\times1024\times1024$ & $9{,}155\cdot 10^{-5}$ & $3{,}574\cdot 10^{-7}$ \\
+\bottomrule\end{tabular}
+\end{table}
+
+На размерах $64\dots1024$ все три ядра CUDA показали одинаковые ошибки относительно CPU: абсолютная ошибка растёт вместе с величиной элементов $C$, а относительная остаётся не выше $3{,}6\cdot 10^{-7}$. На больших матрицах ($2048$, $4096$ и $8192$) результаты Shared Memory и Register Blocking сверили с CUDA Naive~--- они совпали полностью (расхождение 0).
+
+\chapter*{Таблицы замеров}
+\addcontentsline{toc}{chapter}{Таблицы замеров}
+
+CPU --- наивная последовательная версия, OMP 1/2/4 --- OpenMP (1, 2, 4 потока), SIMD~1/2/4 --- OpenMP + AVX2/FMA, CUDA Naive / Shared / RegBlk --- три реализации на GPU. Прочерк для CPU и OMP на $N = 4096, 8192$ означает, что расчёт наивного \texttt{i-j-k} алгоритма не проводился из-за многоминутного/часового времени одного прогона.
+
+\begin{table}[H]
+\centering
+\caption{Время выполнения $t$, мс}\smallskip
+\small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}\toprule
+$N$ & CPU & OMP 1 & OMP 2 & OMP 4 & SIMD 1 & SIMD 2 & SIMD 4 & CUDA Naive & CUDA Shared & CUDA RegBlk \\
+\midrule
+$64$ & 0,0748 & 0,0743 & 0,0374 & 0,0208 & 0,0118 & 0,0068 & 0,0036 & 0,0133 & 0,0123 & 0,0195 \\
+$128$ & 0,8658 & 0,8212 & 0,4115 & 0,2344 & 0,0783 & 0,0418 & 0,0227 & 0,0195 & 0,0174 & 0,0224 \\
+$256$ & 7,9254 & 8,0967 & 4,1532 & 2,1069 & 0,6065 & 0,3116 & 0,2686 & 0,1034 & 0,0829 & 0,0492 \\
+$512$ & 68,77 & 73,30 & 34,11 & 18,80 & 5,0102 & 2,5206 & 1,7845 & 0,7270 & 0,5612 & 0,2017 \\
+$1024$ & 2471,8 & 2592,8 & 1131,5 & 615,74 & 76,74 & 33,16 & 19,05 & 13,12 & 4,4534 & 1,0209 \\
+$2048$ & 39352,8 & 61110,8 & 27688,9 & 22233,9 & 786,41 & 348,41 & 196,93 & 46,50 & 34,55 & 10,19 \\
+$4096$ & --- & --- & --- & --- & 13048,7 & 6948,1 & 3981,3 & 399,01 & 302,61 & 82,75 \\
+$8192$ & --- & --- & --- & --- & 136278,9 & 68759,7 & 40986,3 & 3530,28 & 2586,09 & 752,17 \\
+\bottomrule\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Производительность $P$, GFLOPS}\smallskip
+\small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}\toprule
+$N$ & CPU & OMP 1 & OMP 2 & OMP 4 & SIMD 1 & SIMD 2 & SIMD 4 & CUDA Naive & CUDA Shared & CUDA RegBlk \\
+\midrule
+$64$ & 7,01 & 7,06 & 14,02 & 25,21 & 44,43 & 77,10 & 145,6 & 39,38 & 42,67 & 26,95 \\
+$128$ & 4,84 & 5,11 & 10,19 & 17,89 & 53,57 & 100,3 & 184,8 & 215,6 & 240,9 & 187,2 \\
+$256$ & 4,23 & 4,14 & 8,08 & 15,93 & 55,32 & 107,7 & 124,9 & 324,4 & 404,5 & 682,7 \\
+$512$ & 3,90 & 3,66 & 7,87 & 14,28 & 53,58 & 106,5 & 150,4 & 369,2 & 478,4 & 1330,7 \\
+$1024$ & 0,87 & 0,83 & 1,90 & 3,49 & 27,98 & 64,76 & 112,7 & 163,7 & 482,2 & 2103,5 \\
+$2048$ & 0,44 & 0,28 & 0,62 & 0,77 & 21,85 & 49,31 & 87,24 & 369,4 & 497,2 & 1686,7 \\
+$4096$ & --- & --- & --- & --- & 10,53 & 19,78 & 34,52 & 344,5 & 454,2 & 1660,9 \\
+$8192$ & --- & --- & --- & --- & 8,07 & 15,99 & 26,83 & 311,5 & 425,2 & 1461,8 \\
+\bottomrule\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Эффективная пропускная способность $B$, Гбайт/с}\smallskip
+\small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}\toprule
+$N$ & CPU & OMP 1 & OMP 2 & OMP 4 & SIMD 1 & SIMD 2 & SIMD 4 & CUDA Naive & CUDA Shared & CUDA RegBlk \\
+\midrule
+$64$ & 0,657 & 0,662 & 1,314 & 2,363 & 4,165 & 7,228 & 13,65 & 3,692 & 4,000 & 2,526 \\
+$128$ & 0,227 & 0,239 & 0,478 & 0,839 & 2,511 & 4,704 & 8,661 & 10,11 & 11,29 & 8,777 \\
+$256$ & 0,0992 & 0,0971 & 0,189 & 0,373 & 1,297 & 2,524 & 2,928 & 7,604 & 9,481 & 16,00 \\
+$512$ & 0,0457 & 0,0429 & 0,0922 & 0,167 & 0,628 & 1,248 & 1,763 & 4,327 & 5,606 & 15,59 \\
+$1024$ & 0,0051 & 0,0049 & 0,0111 & 0,0204 & 0,164 & 0,379 & 0,661 & 0,959 & 2,825 & 12,32 \\
+$2048$ & 0,0013 & 0,0008 & 0,0018 & 0,0023 & 0,0640 & 0,144 & 0,256 & 1,082 & 1,457 & 4,941 \\
+$4096$ & --- & --- & --- & --- & 0,0154 & 0,0290 & 0,0506 & 0,505 & 0,665 & 2,433 \\
+$8192$ & --- & --- & --- & --- & 0,0059 & 0,0117 & 0,0196 & 0,228 & 0,311 & 1,071 \\
+\bottomrule\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ускорение $S$ относительно наивной CPU-версии, раз}\smallskip
+\small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}\toprule
+$N$ & CPU & OMP 1 & OMP 2 & OMP 4 & SIMD 1 & SIMD 2 & SIMD 4 & CUDA Naive & CUDA Shared & CUDA RegBlk \\
+\midrule
+$64$ & 1,00 & 1,01 & 2,00 & 3,60 & 6,34 & 11,00 & 20,78 & 5,62 & 6,09 & 3,84 \\
+$128$ & 1,00 & 1,05 & 2,10 & 3,69 & 11,06 & 20,71 & 38,14 & 44,50 & 49,74 & 38,65 \\
+$256$ & 1,00 & 0,98 & 1,91 & 3,76 & 13,07 & 25,43 & 29,51 & 76,63 & 95,55 & 161,2 \\
+$512$ & 1,00 & 0,94 & 2,02 & 3,66 & 13,73 & 27,28 & 38,54 & 94,59 & 122,6 & 340,9 \\
+$1024$ & 1,00 & 0,95 & 2,18 & 4,01 & 32,21 & 74,55 & 129,8 & 188,4 & 555,0 & 2421,1 \\
+$2048$ & 1,00 & 0,64 & 1,42 & 1,77 & 50,04 & 112,9 & 199,8 & 846,3 & 1138,8 & 3863,5 \\
+$4096$ & --- & --- & --- & --- & --- & --- & --- & --- & --- & --- \\
+$8192$ & --- & --- & --- & --- & --- & --- & --- & --- & --- & --- \\
+\bottomrule\end{tabular}}
+\end{table}
+
+Дополнительно на самых крупных матрицах $N = 4096$ и $8192$ можно сравнить оптимизированные реализации между собой: ядро CUDA Register Blocking обгоняет SIMD 4 в 48,1 раза на $4096$ (82,75 против 3981,3 мс) и в 54,5 раза на $8192$ (752,17 против 40\,986,3 мс), а CUDA Naive --- в 4,7--4,8 раза.
+
+\chapter*{Графики производительности}
+\addcontentsline{toc}{chapter}{Графики производительности}
+
+На всех графиках ось абсцисс показывает сторону квадратной матрицы $N$ в логарифмическом масштабе по основанию 2 (каждое деление соответствует удвоению $N$ и восьмикратному росту числа операций $2N^3$). Ось ординат имеет логарифмический масштаб по основанию 10, поскольку разброс между наивным CPU и оптимизированным GPU превышает три порядка.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[matplot,
+  xlabel={Размер матрицы $N$},ylabel={GFLOPS},
+  xmode=log,log basis x=2,ymode=log,log basis y=10,legend columns=5,
+  xtick={64,128,256,512,1024,2048,4096,8192},xticklabels={64,128,256,512,1024,2048,4096,8192},
+  enlarge x limits=0.02,enlarge y limits=0.07,/pgfplots/log ticks with fixed point]
+\addplot[black,mark=diamond*] coordinates {
+  (64,7.009198) (128,4.844426) (256,4.233784) (512,3.903267) (1024,0.8687937) (2048,0.4365606)
+};
+\addlegendentry{CPU}
+\addplot[ompblue,mark=*] coordinates {
+  (64,7.056366) (128,5.10753) (256,4.144211) (512,3.662338) (1024,0.8282362) (2048,0.2811264)
+};
+\addlegendentry{OMP 1}
+\addplot[ompblue,dashed,mark=square*] coordinates {
+  (64,14.0184) (128,10.19272) (256,8.079176) (512,7.869723) (1024,1.897878) (2048,0.6204603)
+};
+\addlegendentry{OMP 2}
+\addplot[ompblue,densely dotted,mark=triangle*] coordinates {
+  (64,25.20615) (128,17.89379) (256,15.92597) (512,14.2762) (1024,3.48762) (2048,0.7726881)
+};
+\addlegendentry{OMP 4}
+\addplot[simred,mark=*] coordinates {
+  (64,44.43119) (128,53.5671) (256,55.3247) (512,53.57779) (1024,27.98462) (2048,21.84587) (4096,10.53274) (8192,8.068102)
+};
+\addlegendentry{SIMD 1}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (64,77.10118) (128,100.3422) (256,107.6843) (512,106.4967) (1024,64.76498) (2048,49.30885) (4096,19.78075) (8192,15.99065)
+};
+\addlegendentry{SIMD 2}
+\addplot[simred,densely dotted,mark=triangle*] coordinates {
+  (64,145.6356) (128,184.7711) (256,124.9234) (512,150.4261) (1024,112.7276) (2048,87.2366) (4096,34.52104) (8192,26.82635)
+};
+\addlegendentry{SIMD 4}
+\addplot[cudagreen,dotted,mark=o] coordinates {
+  (64,39.38462) (128,215.5789) (256,324.4356) (512,369.2169) (1024,163.6739) (2048,369.4446) (4096,344.4501) (8192,311.4516)
+};
+\addlegendentry{CUDA Naive}
+\addplot[cudagreen,dashed,mark=square*] coordinates {
+  (64,42.66667) (128,240.9412) (256,404.5432) (512,478.365) (1024,482.2143) (2048,497.1764) (4096,454.1778) (8192,425.163)
+};
+\addlegendentry{CUDA Shared}
+\addplot[cudagreen,thick,mark=star] coordinates {
+  (64,26.94737) (128,187.2457) (256,682.6667) (512,1330.68) (1024,2103.458) (2048,1686.661) (4096,1660.884) (8192,1461.786)
+};
+\addlegendentry{CUDA RegBlk}
+\end{axis}
+\end{tikzpicture}
+\caption{Зависимость производительности (GFLOPS) от размера матрицы $N$}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[matplot,
+  xlabel={Размер матрицы $N$},ylabel={Гбайт/с},
+  xmode=log,log basis x=2,ymode=log,log basis y=10,legend columns=5,
+  xtick={64,128,256,512,1024,2048,4096,8192},xticklabels={64,128,256,512,1024,2048,4096,8192},
+  enlarge x limits=0.02,enlarge y limits=0.07,/pgfplots/log ticks with fixed point]
+\addplot[black,mark=diamond*] coordinates {
+  (64,0.6571123) (128,0.2270825) (256,0.09922931) (512,0.04574141) (1024,0.005090588) (2048,0.001278986)
+};
+\addlegendentry{CPU}
+\addplot[ompblue,mark=*] coordinates {
+  (64,0.6615343) (128,0.2394155) (256,0.09712994) (512,0.04291802) (1024,0.004852947) (2048,0.0008236126)
+};
+\addlegendentry{OMP 1}
+\addplot[ompblue,dashed,mark=square*] coordinates {
+  (64,1.314225) (128,0.4777837) (256,0.1893557) (512,0.09222331) (1024,0.01112038) (2048,0.001817755)
+};
+\addlegendentry{OMP 2}
+\addplot[ompblue,densely dotted,mark=triangle*] coordinates {
+  (64,2.363077) (128,0.8387713) (256,0.373265) (512,0.1672993) (1024,0.02043527) (2048,0.002263735)
+};
+\addlegendentry{OMP 4}
+\addplot[simred,mark=*] coordinates {
+  (64,4.165424) (128,2.510958) (256,1.296673) (512,0.6278648) (1024,0.1639724) (2048,0.06400157) (4096,0.01542882) (8192,0.005909254)
+};
+\addlegendentry{SIMD 1}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (64,7.228235) (128,4.703541) (256,2.523851) (512,1.248008) (1024,0.3794823) (2048,0.1444595) (4096,0.0289757) (8192,0.0117119)
+};
+\addlegendentry{SIMD 2}
+\addplot[simred,densely dotted,mark=triangle*] coordinates {
+  (64,13.65333) (128,8.661145) (256,2.927893) (512,1.762806) (1024,0.6605134) (2048,0.255576) (4096,0.05056793) (8192,0.01964821)
+};
+\addlegendentry{SIMD 4}
+\addplot[cudagreen,dotted,mark=o] coordinates {
+  (64,3.692308) (128,10.10526) (256,7.60396) (512,4.326761) (1024,0.9590269) (2048,1.082357) (4096,0.5045655) (8192,0.228114)
+};
+\addlegendentry{CUDA Naive}
+\addplot[cudagreen,dashed,mark=square*] coordinates {
+  (64,4) (128,11.29412) (256,9.481481) (512,5.605839) (1024,2.825475) (2048,1.456571) (4096,0.6652996) (8192,0.3113987)
+};
+\addlegendentry{CUDA Shared}
+\addplot[cudagreen,thick,mark=star] coordinates {
+  (64,2.526316) (128,8.777143) (256,16) (512,15.59391) (1024,12.32495) (2048,4.941389) (4096,2.432936) (8192,1.070644)
+};
+\addlegendentry{CUDA RegBlk}
+\end{axis}
+\end{tikzpicture}
+\caption{Зависимость эффективной пропускной способности (Гбайт/с) от размера матрицы $N$}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[matplot,
+  xlabel={Размер матрицы $N$},ylabel={Время $t$, мс},
+  xmode=log,log basis x=2,ymode=log,log basis y=10,legend columns=5,
+  xtick={64,128,256,512,1024,2048,4096,8192},xticklabels={64,128,256,512,1024,2048,4096,8192},
+  enlarge x limits=0.02,enlarge y limits=0.07,/pgfplots/log ticks with fixed point]
+\addplot[black,mark=diamond*] coordinates {
+  (64,0.0748) (128,0.8658) (256,7.9254) (512,68.772) (1024,2471.799) (2048,39352.77)
+};
+\addlegendentry{CPU}
+\addplot[ompblue,mark=*] coordinates {
+  (64,0.0743) (128,0.8212) (256,8.0967) (512,73.2962) (1024,2592.84) (2048,61110.83)
+};
+\addlegendentry{OMP 1}
+\addplot[ompblue,dashed,mark=square*] coordinates {
+  (64,0.0374) (128,0.4115) (256,4.1532) (512,34.1099) (1024,1131.518) (2048,27688.91)
+};
+\addlegendentry{OMP 2}
+\addplot[ompblue,densely dotted,mark=triangle*] coordinates {
+  (64,0.0208) (128,0.2344) (256,2.1069) (512,18.803) (1024,615.7447) (2048,22233.9)
+};
+\addlegendentry{OMP 4}
+\addplot[simred,mark=*] coordinates {
+  (64,0.0118) (128,0.0783) (256,0.6065) (512,5.0102) (1024,76.738) (2048,786.4127) (4096,13048.73) (8192,136278.9)
+};
+\addlegendentry{SIMD 1}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (64,0.0068) (128,0.0418) (256,0.3116) (512,2.5206) (1024,33.1581) (2048,348.4135) (4096,6948.118) (8192,68759.67)
+};
+\addlegendentry{SIMD 2}
+\addplot[simred,densely dotted,mark=triangle*] coordinates {
+  (64,0.0036) (128,0.0227) (256,0.2686) (512,1.7845) (1024,19.0502) (2048,196.9342) (4096,3981.31) (8192,40986.25)
+};
+\addlegendentry{SIMD 4}
+\addplot[cudagreen,dotted,mark=o] coordinates {
+  (64,0.013312) (128,0.019456) (256,0.103424) (512,0.72704) (1024,13.1205) (2048,46.50189) (4096,399.0098) (8192,3530.281)
+};
+\addlegendentry{CUDA Naive}
+\addplot[cudagreen,dashed,mark=square*] coordinates {
+  (64,0.012288) (128,0.017408) (256,0.082944) (512,0.561152) (1024,4.45338) (2048,34.55488) (4096,302.6104) (8192,2586.094)
+};
+\addlegendentry{CUDA Shared}
+\addplot[cudagreen,thick,mark=star] coordinates {
+  (64,0.019456) (128,0.0224) (256,0.049152) (512,0.201728) (1024,1.02093) (2048,10.18573) (4096,82.75047) (8192,752.1699)
+};
+\addlegendentry{CUDA RegBlk}
+\end{axis}
+\end{tikzpicture}
+\caption{Зависимость времени выполнения $t$ (мс) от размера матрицы $N$}
+\end{figure}
+
+\chapter*{Масштабируемость OpenMP}
+\addcontentsline{toc}{chapter}{Масштабируемость OpenMP}
+
+Для оценки масштабируемости по числу потоков $p$ (от 1 до 14~--- число физических ядер Intel Core i7-12700H) проведена отдельная серия замеров для трёх размеров задачи: \textit{small} ($128\times128$), \textit{medium} ($512\times512$) и \textit{large} ($1024\times1024$). Ускорение вычислялось относительно однопоточного запуска той же версии: $S(p) = t(1)/t(p)$.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[matplot,
+  xlabel={Число потоков $p$},ylabel={$S(p)$},xmin=1,xmax=14,xtick={1,...,14},ymin=0,legend columns=3]
+\addplot[ompblue,mark=*] coordinates {
+  (1,1) (2,1.988506) (3,3.152886) (4,4.142794) (5,4.865625) (6,5.531083) (7,2.004721) (8,3.7368) (9,1.749438) (10,1.840063) (11,1.642983) (12,1.814333) (13,1.886892) (14,1.986392)
+};
+\addlegendentry{128$\times$128}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (1,1) (2,2.205836) (3,2.925638) (4,3.842821) (5,4.228578) (6,4.468391) (7,3.827805) (8,2.823354) (9,3.229998) (10,2.56899) (11,2.881163) (12,3.343428) (13,3.074861) (14,2.992209)
+};
+\addlegendentry{512$\times$512}
+\addplot[cudagreen,mark=triangle*] coordinates {
+  (1,1) (2,2.077534) (3,2.978633) (4,3.806563) (5,4.489274) (6,5.047295) (7,5.304168) (8,5.542823) (9,5.486895) (10,5.511774) (11,5.819101) (12,5.477707) (13,5.69514) (14,6.076006)
+};
+\addlegendentry{1024$\times$1024}
+\end{axis}
+\end{tikzpicture}
+\caption{Масштабируемость OpenMP (без SIMD) при $p = 1\dots14$}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[matplot,
+  xlabel={Число потоков $p$},ylabel={$S(p)$},xmin=1,xmax=14,xtick={1,...,14},ymin=0,legend columns=3]
+\addplot[ompblue,mark=*] coordinates {
+  (1,1) (2,1.97973) (3,2.90099) (4,3.677824) (5,3.243542) (6,3.544355) (7,2.679878) (8,1.138601) (9,2.540462) (10,1.612844) (11,0.8533981) (12,1.025671) (13,0.9745011) (14,1.60989)
+};
+\addlegendentry{128$\times$128}
+\addplot[simred,dashed,mark=square*] coordinates {
+  (1,1) (2,1.959185) (3,2.901963) (4,3.757235) (5,3.843098) (6,4.065715) (7,2.161018) (8,2.372148) (9,2.481137) (10,2.400671) (11,2.560102) (12,2.672319) (13,2.888915) (14,3.094794)
+};
+\addlegendentry{512$\times$512}
+\addplot[cudagreen,mark=triangle*] coordinates {
+  (1,1) (2,2.540247) (3,3.509604) (4,4.011035) (5,4.347681) (6,4.610274) (7,4.066525) (8,4.048174) (9,3.88416) (10,4.060306) (11,4.33727) (12,4.325763) (13,4.724817) (14,4.96513)
+};
+\addlegendentry{1024$\times$1024}
+\end{axis}
+\end{tikzpicture}
+\caption{Масштабируемость OpenMP + SIMD (AVX2) при $p = 1\dots14$}
+\end{figure}
+
+\chapter*{Анализ результатов}
+\addcontentsline{toc}{chapter}{Анализ результатов}
+
+На первом графике и в таблице GFLOPS видно резкое падение скорости наивного CPU при переходе от $N = 512$ к $N = 1024$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item На $N = 64\dots512$ данные умещаются в кэше процессора, и Naive CPU показывает 3,9--7,0 GFLOPS.
+  \item На $N = 1024$ время растёт не в 8 раз, а в \textbf{36 раз} (с 68,8 до 2471,8 мс), а скорость падает до 0,87 GFLOPS. Причина в том, что шаг по столбцу матрицы $B$ становится равен 4 КиБ, и процессор постоянно промахивается мимо кэша L1. На $N = 2048$ (48 МиБ данных при кэше L3 24 МиБ) скорость падает ещё вдвое~--- до 0,44 GFLOPS.
+  \item В \texttt{main\_openmp\_simd.cpp} порядок циклов \texttt{i-k-j} убирает прыжки по памяти, а AVX2 обрабатывает по 8 чисел за раз. За счёт этого на 4 потоках достигается \textbf{184,8 GFLOPS} на $N = 128$ и \textbf{112,7 GFLOPS} на $N = 1024$ (в \textbf{129,8 раза} быстрее Naive CPU, а на $2048$~--- в \textbf{199,8 раза}). На $4096$ и $8192$ матрица $B$ (64 и 256 МиБ) уже не влезает в L3-кэш, поэтому скорость SIMD 4 снижается до 34,5 и 26,8 GFLOPS.
+\end{itemize}
+
+\Needspace{5\baselineskip}
+\subsection*{Масштабируемость OpenMP на 1--14 потоках}
+
+На графиках масштабируемости заметно влияние строения процессора Intel Core i7-12700H (6 быстрых P-ядер и 8 более медленных E-ядер):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item От 1 до 6 потоков работают только быстрые P-ядра, поэтому ускорение растёт стабильно (до $5{,}53\times$ на $128$, $4{,}47\times$ на $512$ и $5{,}05\times$ на $1024$ в OpenMP).
+  \item На 7-м потоке виден провал на $128$ и $512$ (и у SIMD на $1024$): все потоки получают одинаковое число строк, но 7-й поток попадает на медленное E-ядро, и быстрые ядра ждут его в конце цикла.
+  \item На самой маленькой матрице $128\times128$ в SIMD-версии расчёт занимает всего 24 мкс, поэтому при $p \ge 8$ время на запуск и синхронизацию потоков перевешивает пользу от них. На $1024\times1024$ лучший результат достигается на 14 потоках ($6{,}08\times$ у OpenMP и $4{,}97\times$ у SIMD).
+\end{itemize}
+
+\Needspace{5\baselineskip}
+\subsection*{Сравнение трёх ядер CUDA}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Малые матрицы ($N = 64, 128$):} на $64\times64$ процессорный SIMD 4 (0,0036 мс) быстрее всех ядер GPU (0,012--0,020 мс), потому что на GPU заметны затраты на сам запуск ядра. При этом \texttt{CUDA Shared} ($16\times16$) быстрее \texttt{CUDA RegBlk} ($64\times64$): ядро с блоком $64\times64$ создаёт на матрице $64\times64$ всего \textbf{1 блок} (и 4 блока на $128\times128$), и почти вся видеокарта простаивает.
+  \item \textbf{Средние и большие матрицы ($N \ge 256$):} когда блоков становится достаточно для загрузки видеокарты, каждая оптимизация даёт чёткий прирост:
+  \begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+    \item \texttt{CUDA Naive} упирается в глобальную память и держится на уровне 311--369 GFLOPS (с провалом до 163,7 GFLOPS на $1024$ из-за конфликтов в кэше L1).
+    \item \texttt{CUDA Shared Memory} снижает обращения к глобальной памяти в 16 раз и даёт стабильные 425--497 GFLOPS.
+    \item \texttt{CUDA Register Blocking} считает подматрицу $4\times4$ в регистрах и ускоряет вычисления ещё в 3,5--4,4 раза~--- до \textbf{2103,5 GFLOPS} на $1024$ и \textbf{1462--1687 GFLOPS} на $2048\dots8192$.
+  \end{enumerate}
+  \item \textbf{Снижение Гбайт/с на графике 2:} при больших $N$ задача упирается в вычисления, а не в память. Когда GFLOPS выходит на плато, время растёт как $N^3$, а объём матриц~--- только как $N^2$, поэтому эффективная пропускная способность падает (у \texttt{CUDA RegBlk} с 16,0 Гбайт/с на $256$ до 1,07 Гбайт/с на $8192$).
+\end{itemize}
+
+\chapter*{Выводы}
+\addcontentsline{toc}{chapter}{Выводы}
+
+В работе реализованы и сравнены шесть вариантов умножения матриц $C = A \cdot B$ на размерах от $64$ до $8192$. Все оптимизированные версии прошли проверку точности: относительная ошибка относительно CPU-эталона не превысила $3{,}57\cdot 10^{-7}$, а на больших размерах $2048\dots8192$ ядра Shared Memory и Register Blocking полностью совпали с CUDA Naive.
+
+На CPU главный выигрыш дала смена порядка циклов на \texttt{i-k-j} вместе с AVX2: производительность выросла до 184,8 GFLOPS на малых матрицах, а ускорение относительно наивного CPU составило $129{,}8\times$ на $1024$ и $199{,}8\times$ на $2048$.
+
+На GPU наивное ядро показало 311--369 GFLOPS, разделяемая память подняла результат до 425--497 GFLOPS, а регистровое блокирование~--- до 2103,5 GFLOPS на $1024\times1024$ (в 2421 раз быстрее Naive CPU) и 1686,7 GFLOPS на $2048\times2048$ (в 3863 раза быстрее). На матрице $8192\times8192$ ядро с регистровым блокированием справилось за 0,752 с~--- в 54,5 раза быстрее четырёхпоточного SIMD на CPU.
+
+\chapter*{Приложение}
+\addcontentsline{toc}{chapter}{Приложение}
+
+Исходный код всех реализаций лабораторной работы (\texttt{main.cpp}, \texttt{main\_openmp.cpp}, \texttt{main\_openmp\_simd.cpp}, \texttt{main\_cuda.cu}) размещён в репозитории:
+
+\medskip
+\noindent\url{https://github.com/re-dvnnya/accai_labs/tree/main/lab2_matmul}
+
+\end{document}
